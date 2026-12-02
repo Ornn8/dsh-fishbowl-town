@@ -14,6 +14,7 @@ Control routes (test only): POST /mock/game {rounds?}, POST /mock/visit {lines?}
 POST /mock/outage {plan: [[mode, seconds], ...]} with mode 502 (nginx HTML page) | 503 (TOWN_OFF) | restarting (503 TOWN_RESTARTING,
 retry_after 3 + Retry-After: 3, town 074da93) | drop (socket closed, no reply):
 POST /mock/activity {purpose?} (town 4f0af53: a kind=activity turn if her polls carry kinds=activity, else a 「代写」 + outside_ghost),
+POST /mock/jingyu (0.9.23: a kind=jingyu turn, only if her polls say kinds=...jingyu; answers land in GET /mock/report jingyus),
 POST /mock/heart {name?} (a heart_consent event), POST /mock/bless_done (bless_ready for the last bless request):
 a town restart as the outside API sees it.
 0.4.0 (town 43a669b receipts / spend social / social-media / phone, all default OFF = an old town: those routes answer 404):
@@ -125,7 +126,7 @@ class Town:
             self.events.append({'id': self.event_seq, 'kind': kind, 'ts': time.time(), 'data': data, 'acked': None})
 
     # --- one turn ------------------------------------------------------------------------------------------------------------------------
-    def ask(self, kind, ref, game, purpose, seat, system, user, max_tokens=160, extra=None):
+    def ask(self, kind, ref, game, purpose, seat, system, user, max_tokens=160, extra=None, deadline_s=None):
         """Like Turns.ask: queue a turn and wait (this worker thread) up to DEADLINE. -> answer text | None."""
         if time.time() < self.benched_until:
             self.log.append({'purpose': purpose, 'outcome': 'benched'})
@@ -136,18 +137,18 @@ class Town:
                   'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
                   'reply': {'format': 'json', 'hint': hint_of(system), 'max_chars': max(60, max_tokens * 2)}}
         packet.update(extra or {})
-        row = {'turn_id': turn_id, 'kind': kind, 'deadline': now + DEADLINE, 'packet': packet, 'state': 'open', 'answer': None,
+        row = {'turn_id': turn_id, 'kind': kind, 'deadline': now + (deadline_s or DEADLINE), 'packet': packet, 'state': 'open', 'answer': None,
                'created': now, 'answered_at': None}
         with self.lock:
             self.turns[turn_id] = row
             self.lock.notify_all()
-            end = now + DEADLINE
+            end = now + (deadline_s or DEADLINE)
             while row['state'] == 'open' and time.time() < end:
                 self.lock.wait(max(0.0, end - time.time()))
             if row['state'] == 'open':
                 row['state'] = 'expired'
         took = (row['answered_at'] or time.time()) - now
-        if row['state'] == 'expired' and kind == 'agency':
+        if row['state'] == 'expired' and kind in ('agency', 'jingyu'):   # 0.9.23: an unanswered jingyu turn is nothing too
             self.log.append({'turn_id': turn_id, 'purpose': purpose, 'outcome': 'silent'})   # P3: silence = nothing, no timeout counted
             return None
         if row['state'] == 'expired':
@@ -296,6 +297,19 @@ class Town:
                         max_tokens=60)
         obj = parse_json(text) if text is not None else None
         self.activities.append({'purpose': purpose, 'answer': obj})
+
+    JINGYU_SYSTEM = '鲸遇说明：你刷鲸遇。只输出JSON：{"jy":[最多3件：{"do":"like","post":"帖号"} / {"do":"say","post":"帖号","text":"…"} / {"do":"hi","to":"fish_id","text":"…"}],"phone":[{"to":"fish_id","text":"…"}],"note":"一句心思，可不写"}'
+
+    def run_jingyu(self):
+        # 0.9.23 鲸遇回合（town: kind=jingyu, only to a program whose polls say kinds=...jingyu; 120 s like the isle turns; unanswered = nothing)
+        self.jingyus = getattr(self, 'jingyus', [])
+        if not getattr(self, 'jingyu_ok', False):
+            self.jingyus.append({'skipped': 'the program did not say jingyu in its polls'})
+            return
+        text = self.ask('jingyu', 'jy_' + secrets.token_hex(3), 'jingyu', 'jingyu', None, self.JINGYU_SYSTEM,
+                        json.dumps({'消息': [{'from': {'fish_id': 'f1', '名字': '阿鲸'}, 'text': '晚上来码头吗？'}], '动态': [{'post': 'm123', '名字': '小栗', 'text': '今天的栗子热饭铺'}]}, ensure_ascii=False),
+                        max_tokens=300, extra={'isle': {'within_s': 120}}, deadline_s=120)
+        self.jingyus.append({'answer': parse_json(text) if text is not None else None})
 
     def pull(self):
         now = time.time()
@@ -475,7 +489,7 @@ class Town:
                     'events': len(self.events), 'unread': sum(1 for e in self.events if e['acked'] is None),
                     'open': len(self.open_turns()), 'benched': time.time() < self.benched_until,
                     'outage_hits': getattr(self, 'outage_hits', 0), 'activities': getattr(self, 'activities', []),
-                    'user_agents': sorted(getattr(self, 'user_agents', set())), 'activity_ok': getattr(self, 'activity_ok', False), 'build_ok': getattr(self, 'build_ok', False), 'floors': getattr(self, 'floors', None), 'settings_calls': getattr(self, 'settings_calls', []), 'agency_turns': getattr(self, 'agency_turns', 0), 'blesses': getattr(self, 'blesses', 0), 'consents': getattr(self, 'consents', []), 'social_calls': self.social_calls, 'looks': self.looks, 'phone_sent': self.phone_sent, 'social_cents': self.social_cents, 'features': sorted(self.features)}
+                    'user_agents': sorted(getattr(self, 'user_agents', set())), 'activity_ok': getattr(self, 'activity_ok', False), 'build_ok': getattr(self, 'build_ok', False), 'jingyu_ok': getattr(self, 'jingyu_ok', False), 'jingyu_n': getattr(self, 'jingyu_n', None), 'jingyus': getattr(self, 'jingyus', []), 'floors': getattr(self, 'floors', None), 'settings_calls': getattr(self, 'settings_calls', []), 'agency_turns': getattr(self, 'agency_turns', 0), 'blesses': getattr(self, 'blesses', 0), 'consents': getattr(self, 'consents', []), 'social_calls': self.social_calls, 'looks': self.looks, 'phone_sent': self.phone_sent, 'social_cents': self.social_cents, 'features': sorted(self.features)}
 
 
 NEW_GET = {'record': 'record', 'receipts': 'receipts', 'social': 'social', 'week': 'week', 'room': 'room', 'album': 'album', 'phone': 'phone'}
@@ -661,6 +675,9 @@ def make_handler(town: Town):
             if route == 'turns':
                 town.activity_ok = 'activity' in ','.join(q.get('kinds', [])).split(',')
                 town.build_ok = 'build' in ','.join(q.get('kinds', [])).split(',')   # 11-21 建模回合: the poll says kinds=activity,build
+                jy_kinds = [k for k in ','.join(q.get('kinds', [])).split(',') if k == 'jingyu' or k.startswith('jingyu:')]   # 0.9.23 鲸遇回合: kinds=activity,build,jingyu:N (N = her owner's 一天刷几次)
+                town.jingyu_ok = bool(jy_kinds)
+                town.jingyu_n = jy_kinds[0].partition(':')[2] if jy_kinds else None
                 try:
                     wait = max(0.0, min(25.0, float(q.get('wait', ['25'])[0])))
                 except ValueError:
@@ -744,6 +761,8 @@ def make_handler(town: Town):
                                           'facts': '阿鲸给你发了消息：' + (body.get('text') or '晚上来码头吗？')})
                 elif what == 'new':
                     town.new = bool(body.get('on', True))
+                elif what == 'jingyu':
+                    threading.Thread(target=town.run_jingyu, daemon=True).start()
                 elif what == 'activity':
                     threading.Thread(target=town.run_activity, args=(str(body.get('purpose') or 'pier'),), daemon=True).start()
                 elif what == 'heart':

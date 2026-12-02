@@ -47,7 +47,7 @@ test('two network failures in a row on the api entry -> the old base for 10 minu
   const [poll, post] = n.seen.slice(-2)
   assert.equal(poll.url.href.split('?')[0], LEGACY_BASE + 'turns')
   assert.equal(poll.url.searchParams.get('wait'), '25')
-  assert.equal(poll.url.searchParams.get('kinds'), 'activity,build')
+  assert.equal(poll.url.searchParams.get('kinds'), 'activity,build,jingyu:10')
   assert.equal(post.method, 'POST')
   assert.equal(post.url.href, LEGACY_BASE + 'turns/ot_1')
   assert.deepEqual(JSON.parse(post.body), { answer: '{"action":"none"}' })

@@ -31,14 +31,14 @@ const buildTurn = (id = 'ot_build', { within = 120, deadline = true, maxChars = 
 })
 const MODEL = JSON.stringify({ kind: 'shapes', shapes: { shapes: [{ type: 'box', pos: [0, 0, 0], size: [6, 3, 4], material: 'plaster' }, { type: 'gable', pos: [0, 3, 0], size: [6, 1.5, 4], material: 'tile' }] } })
 
-test('the poll says the program answers activity and build turns', async () => {
-  assert.equal(TURN_KINDS, 'activity,build')
+test('the poll says the program answers activity, build and jingyu turns', async () => {
+  assert.equal(TURN_KINDS, 'activity,build,jingyu')
   const urls = []
   const fetchImpl = async (url) => { urls.push(new URL(url)); return { ok: true, status: 200, headers: { get: () => null }, text: async () => '{"turns":[]}' } }
   const c = createTownClient({ code: 'fbo_test', fetchImpl })
   await c.turns(25)
   assert.equal(urls[0].pathname, '/town/api/outside/turns')
-  assert.equal(urls[0].searchParams.get('kinds'), 'activity,build')
+  assert.equal(urls[0].searchParams.get('kinds'), 'activity,build,jingyu:10')
   assert.equal(urls[0].searchParams.get('wait'), '25')
 })
 

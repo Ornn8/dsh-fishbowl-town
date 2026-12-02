@@ -246,7 +246,7 @@ test('a NEW town: page data, album files you can see and hear, budget, look, com
     // events: a photo and a message; the owner's day digest carries them with no money, her own history keeps the line
     await post('/mock/media', { kind: 'photo_done' })
     await post('/mock/phone_msg', { text: '晚上来码头吗？', meet: { place: 'pier' } })
-    const today = await waitFor(async () => { const t = (await cmd(host, 'today')).text; return /艺术照/.test(t) && /小手机/.test(t) ? t : null }, 60_000)
+    const today = await waitFor(async () => { const t = (await cmd(host, 'today')).text; return /艺术照/.test(t) && /鲸遇/.test(t) ? t : null }, 60_000)
     assert.doesNotMatch(today, /¥|付了|余额/)
     assert.match((await cmd(host, 'history')).text, /阿鲸给你发了消息：晚上来码头吗？（还约了见面）/)
 
@@ -259,7 +259,7 @@ test('a NEW town: page data, album files you can see and hear, budget, look, com
     assert.equal(calls[0].to, 'f1')
     assert.equal(calls[0].do, 'gift')
     assert.match(await host.callTool('fishbowl_town_friends', { do: 'gift', to: '阿鲸', item: 'broke' }), /没成：今天的社交预算花完了/)
-    assert.match(await host.callTool('fishbowl_town_friends', { do: 'phone', to: '阿鲸', text: '晚上见' }), /办了：用小手机给阿鲸发了消息/)
+    assert.match(await host.callTool('fishbowl_town_friends', { do: 'phone', to: '阿鲸', text: '晚上见' }), /办了：用鲸遇给阿鲸发了消息/)
     assert.equal((await report()).phone_sent.at(-1).to, 'f1')
 
     // downloaded files stay on the machine, in the plugin's own folder

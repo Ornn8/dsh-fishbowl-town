@@ -7,13 +7,16 @@ import { EventEmitter } from 'node:events'
 // 0.5.2: sessions also carry what the plugin's session guard reads in real DSH: session.header {id, cwd, agentPreset},
 // session.seq + session.eventAt(seq) over the event log (user/message with its source, assistant/message with usage).
 // The model may answer a string or { text, usage }. `hijack(request)` makes create() hand back another session id (a broken host).
-export function createFakeHost({ model, latencyMs = 50, hijack = null, runtimeContext = null } = {}) {
+// 0.9.23：sessionController.fork({sessionId}) like DSH 0.2.1-rc.3+: an independent copy of the history (isSeeded header, same cwd / preset / workspace).
+// `noFork` drops the method (an older DSH), `forkFail` makes it throw. host.forks lists the sids it handed out.
+export function createFakeHost({ model, latencyMs = 50, hijack = null, runtimeContext = null, noFork = false, forkFail = '' } = {}) {
   const listeners = new Map()
   const disposers = []
   const variables = new Map()
   const sessions = new Map() // sid -> { title, preset, workspaceId, messages: [], agent }
   const workspaces = []
   let seq = 0
+  const forks = []
   const routes = new Map() // path -> handler (webServer.register kind 'exact')
   const prefixes = new Map() // path -> handler (kind 'prefix': matches p and p/<anything>)
   const commands = new Map() // ctx.commands.register (the owner's /town)
@@ -206,6 +209,18 @@ export function createFakeHost({ model, latencyMs = 50, hijack = null, runtimeCo
       async rename({ sessionId, title }) { sessions.get(sessionId).title = title; return { title, seq: 0 } },
       async resolveAgent(sid) { const s = sessions.get(sid); return s ? { agent: s.agent } : { error: { message: 'not found' } } },
       cancel({ sessionId }) { const s = sessions.get(sessionId); if (s) s.agent.cancelled = true; return { accepted: true } },
+      ...(noFork ? {} : {
+        async fork({ sessionId }) {
+          const src = sessions.get(sessionId)
+          if (!src) throw new Error('fork: unknown session')
+          if (forkFail) throw new Error(forkFail)
+          const sid = 'session-fork-' + (++seq) + '-' + Math.random().toString(16).slice(2, 10)
+          sessions.set(sid, { title: src.title, preset: src.preset, workspaceId: src.workspaceId, cwd: src.cwd, messages: src.messages.slice(), log: src.log.slice(), seeded: true })
+          sessions.get(sid).agent = makeAgent(sid)
+          forks.push(sid)
+          return { sessionId: sid }
+        },
+      }),
     },
   }
 
@@ -273,6 +288,7 @@ export function createFakeHost({ model, latencyMs = 50, hijack = null, runtimeCo
     fence,
     ownerChat,
     seed,
+    forks,
     tools,
     callTool,
     runCommand,

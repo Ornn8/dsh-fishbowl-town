@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createChatTools } from '../lib/chat-tools.js'
 import { createJournal } from '../lib/journal.js'
 
-test('0.7.1: 看看小手机 shows her phone so she can answer a message her owner asks about (Soulber 11-15)', async () => {
+test('0.7.1: 看看鲸遇私信 shows her phone so she can answer a message her owner asks about (Soulber 11-15)', async () => {
   const state = {}
   const journal = createJournal({ state, saveState: () => {} })
   const client = {
@@ -14,7 +14,7 @@ test('0.7.1: 看看小手机 shows her phone so she can answer a message her own
   const tool = tools.find((t) => t.name === 'fishbowl_town_phone')
   assert.ok(tool && tool.description.includes('办了'))
   const out = await tool.execute({}, {})
-  assert.match(out, /你 的小手机/)
+  assert.match(out, /你 的鲸遇私信/)
   assert.match(out, /阿鲸：晚上来打牌吗？/)
 })
 
