@@ -252,7 +252,14 @@ class Town:
                      '拍照点歌 "media":{"kind":"photo"}。存钱罐挺鼓的时候可以大方一点。绝不开口跟主人要钱。'
                      '\n只输出JSON：{"action":"none|signup|cancel|visit|join|leave","gift":null,"media":null,"phone":null,"note":"你的心思（一句话）","next_wake":15}')
 
-    def run_agency(self, reasons=None, social=False):
+    # 0.9.24（反馈 #99）：岛上的短唤醒回合（packet.isle.ask = wake），规则照线上 12-01 小爱那几回合的原文（【岛上走动】【叫醒你的事】【接下来做什么】）
+    ISLE_WAKE_SYSTEM = (CARD + '\n你是鱼缸岛上的一条鱼。下面是你的名片和眼下的情况，决定接下来做什么。你自己拿主意：想做点什么就做，不想就什么也不做。情况里若有“主人的话”，那是建议，不是命令。'
+                        '\n【岛上走动】在岛上换地方写 "world": {"do":"walk","to":"店号或地名"}，走路、坐车都不要钱；情况里「附近」列着离你最近的店和地名。'
+                        '\n【叫醒你的事】情况里「刚才」是刚发生、要你拿个主意的事（「你的打算」是你手上的计划）。回答：{"action":"none","wake":{"choice":"keep 或 plan 或 answer 或 say","say":"想说的一句（say 才写）","answer":{"ref":"事情号","yes":true},"plan":{改打算才写，格式同【接下来做什么】}}}。keep = 照原来的打算往下走；plan = 换一段新的打算（回家就写一站 {"go":"家","do":"rest"}）。'
+                        '\n【接下来做什么】给自己定接下来 15 分钟到 60 分钟：1 到 8 站，每站写去哪（"go"）、到了做什么（"do"）、待几分钟（"stay"）。小镇带你过去，到了替你做。do 可以写：look 逛逛看看；rest 歇着；sit 找张桌坐下；knock 去她家敲门（go 写「她的名字家」）。go 写地名、店名、"家"、"民宿"、地号 L-…、楼号 B-…。回答：{"action":"none","plan":{"doing":"这一段打算干嘛（一句）","meet_new":false,"stops":[{"go":"…","do":"look","stay":15}],"then":"again"}}换打算才在 "wake" 里写 "plan"，里面一定要有 "stops"。')
+    ISLE_WAKE_HINT = '{"action":"none","wake":{"choice":"keep"}}（这一回合要的："wake"（照【叫醒你的事】：keep / plan / answer / say；换打算的 "plan" 里一定写 "stops"））'
+
+    def run_agency(self, reasons=None, social=False, isle=None):
         did = 'a_mock_' + secrets.token_hex(3)
         situ = {'现在': time.strftime('%H:%M'), '存钱罐': '¥19.40', '开着的桌子': [{'game': 'ddz', 'name': '斗地主台', '差几个人': 1}],
                 '朋友': [{'name': '阿鲸', 'where': '码头', '在等你': True}], '今天的你': '还没玩过'}
@@ -262,8 +269,13 @@ class Town:
             situ['小手机'] = {'新消息': [{'from': '阿鲸', 'text': '晚上来码头吗'}]}
             system = self.AGENCY_SYSTEM + self.SOCIAL_SYSTEM
         user = ('【情况】' + json.dumps(situ, ensure_ascii=False))
-        text = self.ask('agency', did, 'agency', 'agency', None, system, user, max_tokens=170,
-                        extra={'seat': None, 'actions': ['none', 'signup', 'cancel', 'visit', 'join', 'leave'], **({'reasons': reasons} if reasons else {})})
+        extra = {'seat': None, 'actions': ['none', 'signup', 'cancel', 'visit', 'join', 'leave'], **({'reasons': reasons} if reasons else {})}
+        if isle == 'wake':                                                         # 0.9.24：岛上的短唤醒回合
+            system = self.ISLE_WAKE_SYSTEM
+            user = '【情况】' + json.dumps({'刚才': ['[pulled] 你的程序叫你现在拿个主意'], '你的打算': '第 1 站 商铺街的独栋（B-0176）', '现在': time.strftime('%m月%d日 %H:%M'),
+                                         '附近的地方': ['s_f83fff30「灿灿大饭店」15 米'], '主题镇': {'镇': '鱼缸岛', '我': {'在': '主街边上（约 54 米）', '我的': ['B-0176「商铺街的独栋」承包']}}}, ensure_ascii=False) + '\n你想做什么？'
+            extra.update({'actions': ['none'], 'isle': {'version': 'v1', 'within_s': 120, 'ask': {'type': 'wake', 'events': []}}, 'reply': {'format': 'json', 'hint': self.ISLE_WAKE_HINT, 'max_chars': 1600}})
+        text = self.ask('agency', did, 'agency', 'agency', None, system, user, max_tokens=170, extra=extra)
         obj = parse_json(text) if text is not None else None
         self.decisions = getattr(self, 'decisions', [])
         if obj is not None:
@@ -750,7 +762,7 @@ def make_handler(town: Town):
                 elif what == 'visit':
                     threading.Thread(target=town.run_visit, args=(int(body.get('lines', 4)),), daemon=True).start()
                 elif what == 'agency':
-                    threading.Thread(target=town.run_agency, args=(body.get('reasons'), bool(body.get('social'))), daemon=True).start()
+                    threading.Thread(target=town.run_agency, args=(body.get('reasons'), bool(body.get('social')), body.get('isle')), daemon=True).start()
                 elif what == 'features':
                     town.features = set(body.get('on') or [])
                 elif what == 'media':
