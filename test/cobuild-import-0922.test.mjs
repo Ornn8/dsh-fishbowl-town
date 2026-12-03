@@ -107,16 +107,16 @@ function setup(name, { town = fakeTown(), blender = fakeBlender(), dir = fresh(n
   return { dir, cb, make, b: blender, town, say: (text) => cb.observeOwner(OWNER, text), glb: (n, extra) => glbFile(dir, n, extra) }
 }
 
-test('the tool\'s description and parameters are the same bytes as before: do=import is not in the every-turn tool text (the fish is told in the do=start reply, only when the island says on)', () => {
+test('the tool\'s description and parameters change only on purpose: do=import is not in the every-turn tool text (the fish is told in the do=start reply, only when the island says on)', () => {
   const t = createBuildTool({})
   const s = JSON.stringify({ name: t.name, description: t.description, parameters: t.parameters })
-  // 0.9.22 之前（0a5960b）那份的 sha256；以后有意改工具说明时，连这一行一起改
-  assert.equal(createHash('sha256').update(s).digest('hex'), 'ef95e72fe8adc7a119f53a593b437664f6f93fd1d9bd3c2425d1f1e2353d45ea')
+  // 0.9.25 加了传车模（do=car、glb）以后的 sha256；以后有意改工具说明时，连这一行一起改
+  assert.equal(createHash('sha256').update(s).digest('hex'), '134484f428ab67c9e5b05bb440cce554a92a3067058d134b9a587431f64cfcc3')
   assert.equal(t.name, BUILD_TOOL)
   assert.equal(t.description, BUILD_DESCRIPTION)
-  assert.ok(!t.parameters.properties.do.enum.includes('import') && !('glb' in t.parameters.properties))
+  assert.ok(!t.parameters.properties.do.enum.includes('import'))
   assert.doesNotMatch(t.description, /import/)
-  assert.equal(t.parameters.properties.do.description, 'status / start / make / use / submit / confirm / stop')
+  assert.equal(t.parameters.properties.do.description, 'status / start / make / use / submit / confirm / stop / car')
 })
 
 test('own_glb: only on === true counts; numbers come from the island; the guide says import, limits and fees, and never a made-up price', () => {
@@ -393,7 +393,7 @@ test('the tool: do=import goes to the build module with her glb path (glb, or pa
   await tool.execute({ do: 'import', file: 'D:\\x\\c.glb' }, exec)
   await tool.execute({ do: 'import' }, exec)
   assert.deepEqual(calls, [{ glb: 'D:\\x\\a.glb' }, { glb: 'D:\\x\\b.glb' }, { glb: 'D:\\x\\c.glb' }, { glb: undefined }])
-  assert.match((await tool.execute({ do: 'nope' }, exec)).text, /do 只能是 status、start、make、use、submit、confirm、stop。/, 'the old list, unchanged')
+  assert.match((await tool.execute({ do: 'nope' }, exec)).text, /do 只能是 status、start、make、use、submit、confirm、stop、car。/, 'the old list plus car (0.9.25)')
 
   const x = setup('tool-real', { town: fakeTown({ own: { on: false } }) })
   await x.cb.start({ lot: 'L-0107' })
