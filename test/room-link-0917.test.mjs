@@ -47,7 +47,7 @@ function setup(name, { confirm = { ok: true, code: 'checking', paid_coin: 128 } 
   const journal = createJournal({ state: {}, now: () => t.clock })
   const ownerWords = createOwnerWords({ now })
   const cb = createCobuild({ dir, log: quiet, now, ownerWords, journal, town: () => town, find: async () => ({ ok: true, path: 'C:/blender/blender.exe', version: [5, 2, 4] }),
-    run: run(), layerRun: async () => ({ ok: false, result: null, why: ['不用'] }), tell: async () => true, isOwnerChat: (sid) => sid === OWNER })
+    run: run(), layerRun: async () => ({ ok: false, result: null, why: ['不用'] }), tell: async () => true, isOwnerChat: (sid) => sid === OWNER, bake: false }) // 0.9.26：这里交室内不烘
   const say = (text) => cb.observeOwner(OWNER, text)
   return { cb, t, box, journal, say }
 }

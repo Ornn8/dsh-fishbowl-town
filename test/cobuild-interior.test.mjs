@@ -74,7 +74,7 @@ function setup(name) {
   const town = fakeTown()
   const ownerWords = createOwnerWords({ now })
   const cb = createCobuild({ dir, log: quiet, now, ownerWords, town: () => town, find: async () => ({ ok: true, path: 'C:/blender/blender.exe', version: [5, 2, 4] }), run: b.run, layerRun: b.layerRun,
-    tell: async (text) => { told.push(text); return true }, isOwnerChat: (sid) => sid === OWNER })
+    tell: async (text) => { told.push(text); return true }, isOwnerChat: (sid) => sid === OWNER, bake: false }) // 0.9.26：这里交室内不烘
   return { dir, cb, b, town, told, t, say: (text) => cb.observeOwner(OWNER, text) }
 }
 

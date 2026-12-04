@@ -110,8 +110,8 @@ function setup(name, { town = fakeTown(), blender = fakeBlender(), dir = fresh(n
 test('the tool\'s description and parameters change only on purpose: do=import is not in the every-turn tool text (the fish is told in the do=start reply, only when the island says on)', () => {
   const t = createBuildTool({})
   const s = JSON.stringify({ name: t.name, description: t.description, parameters: t.parameters })
-  // 0.9.25 加了传车模（do=car、glb）以后的 sha256；以后有意改工具说明时，连这一行一起改
-  assert.equal(createHash('sha256').update(s).digest('hex'), '134484f428ab67c9e5b05bb440cce554a92a3067058d134b9a587431f64cfcc3')
+  // 0.9.26 加了交室内不烘（no_bake）以后的 sha256；以后有意改工具说明时，连这一行一起改
+  assert.equal(createHash('sha256').update(s).digest('hex'), 'f3718f65fe0443eeac31bb31dad59520f10ab409097c6a137a0fed8eb46122d0')
   assert.equal(t.name, BUILD_TOOL)
   assert.equal(t.description, BUILD_DESCRIPTION)
   assert.ok(!t.parameters.properties.do.enum.includes('import'))

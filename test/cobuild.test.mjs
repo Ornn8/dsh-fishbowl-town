@@ -102,7 +102,7 @@ function setup(name, { found = { ok: true, path: 'C:/blender/blender.exe', versi
   const journal = { j: [], event(kind, text) { this.j.push({ kind, text }) } }
   const cb = createCobuild({
     dir, log: quiet, now, ownerWords, journal, town: () => town, find: async () => found, run: b.run, layerRun: b.layerRun,
-    tell: async (text) => { told.push(text); return true }, isOwnerChat: (sid) => sid === owner,
+    tell: async (text) => { told.push(text); return true }, isOwnerChat: (sid) => sid === owner, bake: false, // 0.9.26：老测试交室内不烘（烘的流程见 cobuild-bake-0926.test.mjs）
   })
   return { dir, cb, b, town, told, ownerWords, journal, say: (text, sid = owner) => cb.observeOwner(sid, text) }
 }
@@ -110,8 +110,8 @@ function setup(name, { found = { ok: true, path: 'C:/blender/blender.exe', versi
 test('the vendored recipe_to_blend.py is the island\'s file byte for byte; owner_layer.py is there', () => {
   const sha = createHash('sha256').update(readFileSync(SCRIPT_FILE)).digest('hex')
   assert.equal(sha, SCRIPT_SHA256)
-  // 0.9.19 和小镇 11-26 包（feat/1126-pack2：门离地多高、0.3 米推回去）那一份一样；那个工作区不在就不比
-  const server = join(ROOT, '..', 'wt-1127-owner-door', 'ops', 'revenue-20261022', 'fishbowl-town', 'tools', 'cobuild', 'recipe_to_blend.py')
+  // 0.9.26 和小镇 12-04 feat/1205-inside-bake（--bake / --bake-glb 光照图）那一份一样；那个工作区不在就不比
+  const server = join(ROOT, '..', 'wt-1205-inside-bake', 'ops', 'revenue-20261022', 'fishbowl-town', 'tools', 'cobuild', 'recipe_to_blend.py')
   if (existsSync(server)) assert.equal(createHash('sha256').update(readFileSync(server)).digest('hex'), SCRIPT_SHA256, 'same as the server copy')
   const layer = readFileSync(LAYER_FILE, 'utf8')
   assert.match(layer, /use_scripts=False/)
@@ -434,7 +434,7 @@ test('the tool: main-chat only (masked from town sessions), session id passed fo
   assert.deepEqual(tool.output.render({}, r), [{ type: 'text', text: 'M' }, { type: 'image', attachment: { id: 'a0' } }])
   await tool.execute({ do: 'submit' }, exec)
   await tool.execute({ do: 'confirm' }, exec)
-  assert.deepEqual(calls.slice(1), [['submit', { sid: 'sess-1' }], ['confirm', { sid: 'sess-1' }]])
+  assert.deepEqual(calls.slice(1), [['submit', { sid: 'sess-1', noBake: false }], ['confirm', { sid: 'sess-1' }]])
   assert.deepEqual((await tool.execute({ do: 'submit', owner_words: '交吧' }, exec)), { text: 'SUB', images: [] }, 'she cannot hand in his words herself')
   assert.ok(!('owner_words' in tool.parameters.properties))
   assert.match((await tool.execute({ do: 'rm -rf' }, exec)).text, /do 只能是/)
