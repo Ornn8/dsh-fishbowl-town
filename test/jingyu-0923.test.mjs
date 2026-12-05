@@ -416,7 +416,7 @@ test('工具「看看鲸遇」：读 outside/jingyu，没开 / 旧小镇不报�
   assert.deepEqual(seen, ['feed'])
   const withMine = toolBox({ client: { jingyu: async () => ({ ok: true, text: '动态：…' }) }, recentJingyu: () => ['赞了 2 条、回了阿鲸的私信'] }).fishbowl_town_jingyu
   const said = await withMine.execute({}, {})
-  assert.match(said, /^你最近刷鲸遇做过的（那一来一回不在这个聊天里，主人没看到）：\n- 赞了 2 条、回了阿鲸的私信\n\n动态：…$/)
+  assert.match(said, /^你最近刷鲸遇做过的：\n- 赞了 2 条、回了阿鲸的私信\n\n动态：…$/)
   await t.execute({ section: '乱写' }, {})
   assert.equal(seen[seen.length - 1], 'all')
   const off = toolBox({ client: { jingyu: async () => ({ ok: false, code: 'off', text: '鲸遇还没开' }) } }).fishbowl_town_jingyu
