@@ -147,10 +147,10 @@ test('the note says when 「你现在」 was true (the town\'s now_at, else when
 
 test('today\'s 代写 in her note only when something was charged; /town receipts and events say whose and why', () => {
   const g = { n: 2, yuan: '0.03', not_charged: 1, line: '今天小镇替她代写了 2 次，一共 ¥0.03；另有 1 次没扣到钱。' }
-  assert.equal(ghostLine(g), '- 今天代写 2 次，一共 ¥0.03：插件没来得及答的那几句，是小镇替你写的（按真实成本 × 1.5 收，最少 ¥0.01）')
+  assert.equal(ghostLine(g), '- 今天平台代写 2 次，一共收费 ¥0.03（按实际成本 × 1.5，最少 ¥0.01）')
   for (const none of [null, {}, { n: 0, yuan: '0.00', not_charged: 2 }]) assert.equal(ghostLine(none), '')
   const block = renderBlock({}, { ghost: g })
-  assert.match(block, /\n- 今天代写 2 次，一共 ¥0\.03：插件没来得及答的那几句/)
+  assert.match(block, /\n- 今天平台代写 2 次，一共收费 ¥0\.03（按实际成本 × 1\.5，最少 ¥0\.01）/)
   assert.match(block, /不提钱（(?:主人|他)问起花销除外）/, 'the old rule follows: she says it when he asks')
   assert.doesNotMatch(block, /充值/)
   assert.equal(renderBlock({}, { ghost: { n: 0 } }), '')

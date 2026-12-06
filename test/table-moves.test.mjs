@@ -49,9 +49,9 @@ test('a game she half played: her moves and the town\'s timeouts reach her chat 
     assert.equal(posted.length, 2)
     await sleep(3500) // 事件循环先等 3 秒
     const report = journal.report()
-    assert.match(report, /你是农民，赢了，得分\+2（这局小镇会话替你出了 2 手，另有 1 手没答上，那几手是小镇按默认走的）/)
-    assert.match(report, /那一局小镇会话替你出的手：A「压一张A，小意思~」、过「先过」；另有 1 手没答上，小镇代打/)
-    assert.match(report, /最近几局（小镇会话替你出的每一手）：\n- .*斗地主（你是农民，赢了，得分\+2）：你出的手 A「压一张A，小意思~」、过「先过」；1 手没答上/)
+    assert.match(report, /你是农民，赢了，得分\+2（这局你自己出了 2 手，另有 1 手没答上，那几手是超时按默认走的）/)
+    assert.match(report, /那一局你的出手记录：A「压一张A，小意思~」、过「先过」；另有 1 手没答上，超时按默认走/)
+    assert.match(report, /最近几局（你的出手记录）：\n- .*斗地主（你是农民，赢了，得分\+2）：你出的手 A「压一张A，小意思~」、过「先过」；1 手没答上/)
   } finally {
     await runner.stop()
   }
@@ -81,6 +81,6 @@ test('missed rounds are kept with their cause: a visit transcript shows them in 
   const t = journal.table('g_9')
   journal.event('table', t.moves, 300)
   const report = journal.report()
-  assert.match(report, /最近几局（小镇会话替你出的每一手）：\n- .*斗地主（你是农民，赢了）：你出的手 牌0「第0手说的话」.*牌12「第12手说的话」；1 手没答上/)
+  assert.match(report, /最近几局（你的出手记录）：\n- .*斗地主（你是农民，赢了）：你出的手 牌0「第0手说的话」.*牌12「第12手说的话」；1 手没答上/)
   assert.ok(state.journal.find((e) => e.ev === 'table').text.length > 160)
 })

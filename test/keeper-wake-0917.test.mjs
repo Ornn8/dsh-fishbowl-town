@@ -55,14 +55,14 @@ test('the rules prompt names guests and door games and says to copy the line the
 test('after the rules role served a guest, her chat self reads that she served him, not 「先不动」 (real DSH keeper run 11-24)', () => {
   const reply = { action: 'none', world: { do: 'reply', event: 1, actions: [{ op: 'take', thing: 'coin', n: 10 }, { op: 'say', text: '小柒来啦，茶刚沏好。' }] },
     plan: { hours: 1, doing: '守着茶摊' } }
-  assert.equal(decidedLine('rules', reply), '有件事要马上回，小镇那边按你定的规矩先答了：接待了客人（说「小柒来啦，茶刚沏好。」），打算「守着茶摊」')
-  assert.equal(decidedLine('rules', { action: 'none', world: { do: 'door_step', run: 'r1', choice: 'a' } }), '有件事要马上回，小镇那边按你定的规矩先答了：在门后的比赛里走了一步')
-  assert.equal(decidedLine('rules', { action: 'none', world: { do: 'reply', event: 2, actions: [{ op: 'say', text: '…' }] } }), '有件事要马上回，小镇那边按你定的规矩先答了：接待了客人')
-  assert.equal(decidedLine('rules', { action: 'none', world: { do: 'go', place: '码头' } }), '有件事要马上回，小镇那边按你定的规矩先答了：先不动', 'other world steps: as before')
+  assert.equal(decidedLine('rules', reply), '有件事要马上回，你在岛上按自己定的规矩先答了：接待了客人（说「小柒来啦，茶刚沏好。」），打算「守着茶摊」')
+  assert.equal(decidedLine('rules', { action: 'none', world: { do: 'door_step', run: 'r1', choice: 'a' } }), '有件事要马上回，你在岛上按自己定的规矩先答了：在门后的比赛里走了一步')
+  assert.equal(decidedLine('rules', { action: 'none', world: { do: 'reply', event: 2, actions: [{ op: 'say', text: '…' }] } }), '有件事要马上回，你在岛上按自己定的规矩先答了：接待了客人')
+  assert.equal(decidedLine('rules', { action: 'none', world: { do: 'go', place: '码头' } }), '有件事要马上回，你在岛上按自己定的规矩先答了：先不动', 'other world steps: as before')
 })
 
 test('a keeper who wrote action "world" and put her words in result.say still reads that she served him (live keeper replies 11-24)', () => {
-  const head = '有件事要马上回，小镇那边按你定的规矩先答了：'
+  const head = '有件事要马上回，你在岛上按自己定的规矩先答了：'
   assert.equal(decidedLine('rules', { action: 'world', world: { do: 'reply', event: 499, actions: [{ kind: 'sell', good: 'candle', n: 1, price: 6 }], result: { say: '一支香薰蜡烛，六鲸币…' } } }),
     head + '接待了客人（说「一支香薰蜡烛，六鲸币…」）')
   assert.equal(decidedLine('rules', { action: 'world', world: { do: 'reply', event: 7, actions: [{ do: 'serve', good: '蛋炒饭', n: 1 }], result: { text: '蛋炒饭好啦' } } }),
@@ -75,7 +75,7 @@ test('a keeper who wrote action "world" and put her words in result.say still re
 })
 
 test('0.9.19 (town 11-26 #33): a reply with q answers a shop\'s question to her: her chat self reads that, not 「接待了客人」', () => {
-  const head = '有件事要马上回，小镇那边按你定的规矩先答了：'
+  const head = '有件事要马上回，你在岛上按自己定的规矩先答了：'
   assert.equal(decidedLine('rules', { action: 'none', world: { do: 'reply', q: 'q_69e9e77d91', value: { go: true } } }), head + '回了店里问你的问题')
   assert.equal(decidedLine('rules', { action: 'none', world: { do: 'replies', replies: [{ q: 'q_69e9e77d91', value: { go: true } }] } }), head + '回了店里问你的问题')
   assert.equal(decidedLine('rules', { action: 'none', world: { do: 'reply', event: 3, q: 'x', actions: [{ op: 'say', text: '来啦' }] } }), head + '接待了客人（说「来啦」）', 'event wins: a keeper reply')

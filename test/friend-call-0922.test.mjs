@@ -63,7 +63,7 @@ test('the town session hears a friend is calling; her chat and the mind log say 
   assert.doesNotMatch(text, /你自己定的时间到了/)
   const w = world()
   w.decide.after('friend', { action: 'none', note: '过去坐坐' })
-  assert.match(w.notes[0], /^有朋友叫你，小镇那边当场替你定了/)
+  assert.match(w.notes[0], /^有朋友叫你，你在岛上当场定了/)
   assert.match(decidedLine('wake', { action: 'none' }), /^你自己定的时间到了/)
   assert.match(whyText(turn('w1', ['friend_call', 'wake']), 'friend'), /朋友叫她/)
 })

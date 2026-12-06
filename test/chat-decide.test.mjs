@@ -99,9 +99,9 @@ test('0.9.0 he is away: ask once, then wait decideEveryMinutes without calling t
   assert.equal(state.decideMiss, 0)
   d.after('fallback', { action: 'pier', note: '想去晒太阳' })
   assert.equal(notes[0][0], 'did')
-  assert.match(notes[0][1], /两次没顾上回，这次小镇那边先替你定了：去码头（想去晒太阳）/)
+  assert.match(notes[0][1], /前两次没顾上细想，这次你在岛上先定了：去码头（想去晒太阳）/)
   d.after('rules', { action: 'visit' })
-  assert.match(notes[1][1], /按你定的规矩先答了：去找朋友串门/)
+  assert.match(notes[1][1], /按自己定的规矩先答了：去找朋友串门/)
   config.decideEveryMinutes = 30
   t += 31 * 60_000
   reply = `好\n${PLAN_MARK}先去码头，晚上八点报名斗地主`
@@ -284,7 +284,7 @@ test("0.9.8 'wake': inside decideEveryMinutes the town session decides now (role
   assert.deepEqual(d.route(agencyTurn('w6', ['wake', 'invited'])), { role: 'rules' })
   assert.equal(asked.length, 1, 'no extra think inside the interval')
   d.after('wake', { action: 'visit', target: '阿鲸', place: '面包房' })
-  assert.deepEqual(notes.at(-1), ['did', '你自己定的时间到了，小镇那边照你的打算定了：去面包房找阿鲸串门'])
+  assert.deepEqual(notes.at(-1), ['did', '你自己定的时间到了，你在岛上照打算定了：去面包房找阿鲸串门'])
   const { buildTurnPrompt } = await import('../lib/prompt.js')
   const p = buildTurnPrompt(agencyTurn('w7', ['wake']), { role: 'wake' })
   assert.match(p, /该你自己拿主意了 · 你自己定的时间到了/)
@@ -305,7 +305,7 @@ test("0.9.9 'pulled' after 「去小镇」 (her words kept): the town session de
   const notes = []
   const d = createChatDecide({ brain: w.brain, chatLink: w.chatLink, journal: w.journal, diary: { note: (text, tag) => notes.push([tag, text]) }, log, config: {}, state: w.state })
   d.after('pull', { action: 'visit', target: '阿鲸', place: '面包房' })
-  assert.deepEqual(notes.at(-1), ['did', '你刚才说要去小镇，小镇那边照你的意思定了：去面包房找阿鲸串门'])
+  assert.deepEqual(notes.at(-1), ['did', '你刚才说要去小镇，你在岛上照意思定了：去面包房找阿鲸串门'])
   const { buildTurnPrompt } = await import('../lib/prompt.js')
   const p = buildTurnPrompt(agencyTurn('p4', ['pulled']), { role: 'pull', wish: '主人想让你去小镇玩', wishOwn: false })
   assert.match(p, /该你自己拿主意了 · 你刚说要去/)

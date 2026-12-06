@@ -48,7 +48,7 @@ test('#3: the moves the town played for her (packet.missed) go into that game\'s
   const g = state.tables.g_7
   assert.deepEqual(g.moves.map((m) => [m.play, Boolean(m.auto)]), [['小镇代打：pass', true], ['小镇代打', true], ['A', false]])
   const t = journal.table('g_7')
-  assert.match(t.note, /替你出了 1 手/)                                        // only her own move
+  assert.match(t.note, /你自己出了 1 手/)                                        // only her own move
   assert.match(t.moves, /小镇代打：pass、小镇代打、A「压」/)
   const recap = recapGame({ title: '斗地主', moves: g.moves })
   assert.match(recap, /你出了 1 手（A）/)
