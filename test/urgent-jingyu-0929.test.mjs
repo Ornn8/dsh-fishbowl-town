@@ -1,6 +1,6 @@
 // 0.9.29（12-06 B11）：
-// 1. treat_ask 与现网带着请客邀请的 world 唤醒进急事（role: 'rules'），不被 120 分钟思考锁推迟，也不被休眠跳过；
-// 2. 有明确目标的 pulled（待办打算 / 刚钉过的岛上动作 / 包里带请客邀请或主人托话）直接走 role: 'pull'；无目标启动空拉仍照旧；
+// 1. treat_ask、带着请客邀请的 world 或 pulled 唤醒统一进急事（role: 'rules'），不被 120 分钟思考锁推迟，也不误说「你刚才说要去小镇」；
+// 2. 有明确目标的 pulled（仅待办打算或主人托话，与 AstrBot 一致不认 pins）直接走 role: 'pull'；无目标启动空拉仍照旧；
 // 3. /town jingyu（/town 鲸遇）改走真正的鲸遇摘要口 GET outside/jingyu（不再指旧 phone 私信口），/town phone 照旧。
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createChatDecide, hasPullTarget } from '../lib/chat-decide.js'
+import { createChatDecide, decidedLine, hasPullTarget } from '../lib/chat-decide.js'
 import { createSchedule, hasTreatAsk } from '../lib/schedule.js'
 import { createJournal } from '../lib/journal.js'
 import { renderJingyu } from '../lib/extras.js'
@@ -72,24 +72,34 @@ test('0.9.29 schedule.skip wakes resting fish for treat_ask and world+treat', ()
   assert.ok(sch.skip(makeTurn('s3', ['world'], '码头上很安静')), 'ordinary world still respects rest')
 })
 
-test('0.9.29 targeted pulled bypasses 120m thinking lock while bare startup pulled keeps deferring', () => {
+test('0.9.29 pulled with treat invite routes to rules (never pull wording), while pull stays for wish/errand only', () => {
   const { decide, journal } = mkDecide()
   // 1. 无目标启动空拉：照旧交给聊天思考/等待（不破坏原有契约）
   const bare = makeTurn('p0', ['pulled', 'table'], '码头上有人在泡水。')
   assert.equal(hasPullTarget(bare, journal), false)
   assert.ok(decide.route(bare).answer)
 
-  // 2. 包里带请客邀请的 pulled：直走 pull
+  // 2. 包里带请客邀请的 pulled：排在 pull 之前走 rules，不误报「你刚才说要去小镇」
   const treatPull = makeTurn('p1', ['pulled', 'wake'], '小柒请你去「面馆」吃面（treat_ok）')
-  assert.equal(hasPullTarget(treatPull, journal), true)
-  assert.deepEqual(decide.route(treatPull), { role: 'pull' })
+  assert.equal(hasPullTarget(treatPull, journal), false)
+  const rTreat = decide.route(treatPull)
+  assert.deepEqual(rTreat, { role: 'rules' })
+  const line = decidedLine(rTreat.role, { action: 'none', plan: { doing: '应约去面馆' } })
+  assert.match(line, /有件事要马上回/)
+  assert.doesNotMatch(line, /你刚才说要去小镇/)
 
-  // 3. 包里带主人托话/答应主人的事的 pulled：直走 pull
+  // 3. 仅有 pins 但无待办打算、无主人托话的 pulled：与 AstrBot 一致不触发 pull
+  journal.pin('刚给热饭铺补了面粉', { etaMin: 10 })
+  assert.equal(hasPullTarget(bare, journal), false)
+  assert.ok(decide.route(bare).answer)
+
+  // 4. 包里带主人托话/答应主人的事的 pulled：走 pull
   const errandPull = makeTurn('p2', ['pulled'], '你答应主人的事：去看看面铺')
+  assert.equal(hasPullTarget(errandPull, journal), true)
   assert.deepEqual(decide.route(errandPull), { role: 'pull' })
 
-  // 4. 本地钉了刚在主聊天办过的岛上动作（pins）：直走 pull
-  journal.pin('刚给热饭铺补了面粉', { etaMin: 10 })
+  // 5. 手上有待办打算（非 own）的 pulled：走 pull
+  journal.wish('去河边转转', { own: false })
   assert.equal(hasPullTarget(bare, journal), true)
   assert.deepEqual(decide.route(bare), { role: 'pull' })
 })
