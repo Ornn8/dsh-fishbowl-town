@@ -7,9 +7,9 @@ import { createDiary, diaryEntry } from '../lib/diary.js'
 import { briefNoticeOf, briefOf, briefText, nightText } from '../lib/brief.js'
 import { createTownContext, renderBlock, renderFresh } from '../lib/town-context.js'
 
-test('0.9.28 版本号只在 package.json 单一来源定义且已升至 0.9.28', () => {
+test('0.9.28+ 版本号只在 package.json 单一来源定义且已升至 0.9.29', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  assert.equal(pkg.version, '0.9.28')
+  assert.equal(pkg.version, '0.9.29')
 })
 
 test('0.9.28 公告类 tell（notice/board/town_notice/world_board）绝不进 diary、brief 与 town-context', () => {
