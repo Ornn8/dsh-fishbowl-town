@@ -40,7 +40,7 @@ test('the chat note carries every one of them since last time, oldest first, wit
   add('outside_receipt', { ok: true, action: 'make', reason: '在手作小屋烤上了面包，大约两小时好。' })
   const recent = diary.today().map((e) => ({ ts: e.ts, tag: e.tag, line: renderSelf(e.text, '你', e.v !== 2) }))
   const out = renderFresh(recent, 0)
-  assert.match(out, /你刚才在小镇：/)
+  assert.match(out, /你刚才在小镇（你自己做的）：/)
   for (let i = 1; i <= 12; i++) assert.match(out, new RegExp(`第${i}竿`))
   assert.ok(out.indexOf('斗地主') < out.indexOf('第1竿') && out.indexOf('第12竿') < out.indexOf('烤上了面包'))
   assert.match(out, /大约两小时好/)

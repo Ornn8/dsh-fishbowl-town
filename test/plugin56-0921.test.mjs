@@ -151,7 +151,7 @@ test('today\'s 代写 in her note only when something was charged; /town receipt
   for (const none of [null, {}, { n: 0, yuan: '0.00', not_charged: 2 }]) assert.equal(ghostLine(none), '')
   const block = renderBlock({}, { ghost: g })
   assert.match(block, /\n- 今天代写 2 次，一共 ¥0\.03：插件没来得及答的那几句/)
-  assert.match(block, /不提钱（他问起花销除外）/, 'the old rule follows: she says it when he asks')
+  assert.match(block, /不提钱（(?:主人|他)问起花销除外）/, 'the old rule follows: she says it when he asks')
   assert.doesNotMatch(block, /充值/)
   assert.equal(renderBlock({}, { ghost: { n: 0 } }), '')
   // /town receipts: whose it is

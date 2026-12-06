@@ -26,8 +26,8 @@ test('block is a few lines with the real line, the appointment time and the guid
 test('0.6.4: the close is one positive line for the moment he comes back plus the floor; the town\'s long guidance and 「不提也没关系」 are gone', () => {
   const b = renderBlock({ ...BONDS, guidance: '这些是她在镇上真实的关系和约定，她可以用自己的话跟主人提起。' }, { nowMs: NOW })
   const tail = b.split('\n').slice(-2)
-  assert.equal(tail[0], '他刚回来、问你在干嘛或闲聊的这一下，可以顺嘴提一句今天在小镇或鲸遇里最有意思的真事（比如今天上报、新合照、牌局名次）；他在说自己的事，就先听他的，留着不说；说过就算了。')
-  assert.equal(tail[1], '不催他来小镇、不让他愧疚、不提钱（他问起花销除外）。')
+  assert.equal(tail[0], '主人刚回来、问你在干嘛或闲聊的这一下，可以顺嘴提一句今天在小镇或鲸遇里最有意思的真事（比如今天上报、新合照、牌局名次）；主人在说自己的事，就先听主人的，留着不说；说过就算了。')
+  assert.equal(tail[1], '不催主人来小镇、不让主人愧疚、不提钱（主人问起花销除外）；不替小镇或鱼缸岛打广告或宣传新功能、门票、活动、拍照、插件更新；系统通知不要主动当近况讲，主人问起再答。')
   assert.doesNotMatch(b, /可以用自己的话跟主人提起|不提也没关系/)
   const spent = renderBlock({ spent_recent: { text: '近24小时在镇上花了¥0.04：分饭搭子 · 座位费（2笔） ¥0.04。', guidance: '主人问起钱时照实说清楚；他没问就不用提。' } }, { nowMs: NOW })
   assert.match(spent.split('\n').at(-1), /^主人问起钱时照实说清楚；他没问就不用提。他问「花了啥」「花了多少」就是在问钱。$/)
@@ -167,7 +167,7 @@ test('0.7.6: between his returns, what just happened in town (a game, a photo) i
   const fresh = await run('s1')
   assert.equal(fresh.messages.length, 2)
   const text = fresh.messages[1].content[0].text
-  assert.match(text, /你刚才在小镇：\n- \d\d:\d\d 和阿鲸打斗地主：赢了/)       // 0.8.4: each line carries its time
+  assert.match(text, /你刚才在小镇（你自己做的）：\n- \d\d:\d\d 和阿鲸打斗地主：赢了/)       // 0.8.4 / 0.9.28: each line carries its time under own-actions heading
   assert.doesNotMatch(text, /小满说/)                                       // only the new thing, not the whole note again
   t += 11 * 60_000
   assert.equal((await run('s1')).messages.length, 1)                       // nothing new since: nothing added
