@@ -226,6 +226,8 @@ def main():
                     'e.g. "pulled;guest;table": she answers, rests, a guest still wakes her, an ordinary reason does not')
     ap.add_argument('--agency-isle', default='', help="0.9.24: send the decision turns as the island short-wake turn (isle.ask = wake), the shape of the live town's wake turn")
     ap.add_argument('--wish', default='', help="0.9.24: seed her owner's wish (the plugin's ownerWish) before DSH starts, so the decision turns carry it (role pull)")
+    ap.add_argument('--plan', default='', help="0.9.29: seed her own plan (what fishbowl_town_go stores for plan), so the decision turns run 「照着办」 (role execute)")
+    ap.add_argument('--plan-owner', default='', help="0.9.29: with --plan, the owner's words given in the same call (stored apart as ownerWish.owner)")
     ap.add_argument('--web-port', type=int, default=WEB_PORT, help='0.9.13: the DSH web port of the test profile (another DSH test on this PC may hold 3091)')
     ap.add_argument('--row', action='append', default=[], help='0.9.13: an extra config line for the fishbowl-town row, e.g. "fastTurnsPerSession: 1"')
     args = ap.parse_args()
@@ -247,14 +249,17 @@ def main():
     mock_code = open(os.path.join(TEST, 'mock-code.txt'), encoding='utf-8').read().strip()
     SECRET_EXTRA.append(mock_code)
     set_row(f'    eventsEverySeconds: 60\n    base: http://127.0.0.1:{MOCK_PORT}/town/api/outside/\n' + rows)
-    if args.wish:                                             # 0.9.24: her owner's wish is in her state before the plugin starts
+    if args.wish or args.plan:                                # 0.9.24: her owner's wish is in her state before the plugin starts
         folder = os.path.join(TEST, 'home', 'fishbowl-town')
         os.makedirs(folder, exist_ok=True)
         sp = os.path.join(folder, 'state.json')
         st = json.load(open(sp, encoding='utf-8')) if os.path.exists(sp) else {}
         import hashlib
         st.setdefault('codeTag', hashlib.sha256(mock_code.encode()).hexdigest()[:12])   # a state without her code's tag is another fish's: the plugin would drop it
-        st['ownerWish'] = {'text': args.wish, 'ts': int(time.time() * 1000)}
+        if args.plan:                                         # 0.9.29: plan + the owner's words, the way fishbowl_town_go stores both
+            st['ownerWish'] = {'text': args.plan, 'ts': int(time.time() * 1000), 'own': True, **({'owner': args.plan_owner} if args.plan_owner else {})}
+        else:
+            st['ownerWish'] = {'text': args.wish, 'ts': int(time.time() * 1000)}
         with open(sp, 'w', encoding='utf-8') as fh:
             json.dump(st, fh, ensure_ascii=False)
     settings = os.path.join(TEST, 'home', 'fishbowl-town', 'settings.json')
