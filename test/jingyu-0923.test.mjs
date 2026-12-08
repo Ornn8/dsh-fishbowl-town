@@ -50,11 +50,11 @@ test('一天刷几次鲸遇：默认 10，下限 1，不设上限，0 和负数�
   assert.match(perDayNotice(0), /最少是 1，你填的是 0，已经按 1 算/)
 })
 
-test('鲸遇在哪里问她：只认 own，别的都是默认 chat', () => {
-  assert.equal(whereOf(undefined), 'chat')
-  assert.equal(whereOf('chat'), 'chat')
+test('鲸遇在哪里问：0.9.30 起默认 own（不再分叉带入主人主聊天历史）', () => {
+  assert.equal(whereOf(undefined), 'own')
+  assert.equal(whereOf('chat'), 'own')
   assert.equal(whereOf('own'), 'own')
-  assert.equal(whereOf('xx'), 'chat')
+  assert.equal(whereOf('xx'), 'own')
 })
 
 // ---------- 回合种类 ----------
@@ -102,22 +102,20 @@ test('jingyuN / kindsFor：默认 10、下限 1、不设上限', () => {
 })
 
 // ---------- 提示词和答案 ----------
-test('提示词：副本里带说明和「别提主人」，不带最近的事；自己的会话里带最近的事', () => {
+test('提示词：0.9.30 鲸遇一律不带主人私聊原话与主聊天副本，仅在有近期聊天时附不含原话的状态', () => {
   const chat = buildJingyuPrompt(turn(), { secondsLeft: 100, where: 'chat', life: ['主人（刚刚）：我今天在医院'], rules: { text: '少说两句', hold: [] } })
   assert.match(chat, /^【鱼缸小镇 · 刷鲸遇】你在小镇叫「小雫」 · 100 秒内回答/)
   assert.ok(chat.includes(JY_INTRO))
-  assert.ok(chat.includes(JY_KEEP))
-  assert.match(chat, /不会出现在你们的聊天里，只交给小镇/)
-  assert.doesNotMatch(chat, /医院/, '副本里她本来就带着聊天，不再抄最近的事')
+  assert.match(chat, /你主人刚才跟你聊过。/)
+  assert.doesNotMatch(chat, /医院|你和主人最近的事/)
   assert.match(chat, /少说两句/)
   assert.match(chat, /鲸遇说明：like/)
   assert.match(chat, /晚上来码头吗/)
   assert.match(chat, /不超过 600 字/)
   assert.match(chat, /要的样子：\{"jy"/)
   const own = buildJingyuPrompt(turn(), { secondsLeft: 100, where: 'own', life: ['主人（刚刚）：我今天在医院'] })
-  assert.match(own, /你和主人最近的事/)
-  assert.match(own, /医院/)
-  assert.doesNotMatch(own, /不会出现在你们的聊天里，只交给小镇/)
+  assert.match(own, /你主人刚才跟你聊过。/)
+  assert.doesNotMatch(own, /医院|你和主人最近的事/)
   assert.doesNotMatch(chat + own, /小手机/)
 })
 
@@ -256,31 +254,22 @@ test('上次没来得及归档的副本，开始值班时收掉', async () => {
   assert.deepEqual(state.forks, {})
 })
 
-test('createJingyuAsk：chat 成就是 chat；不能分叉 / 没主聊天 / 主人关了带聊天，落到自己的小会话；超时不落', async () => {
+test('createJingyuAsk：0.9.30 起始终走插件独立鲸遇会话（own），绝不分叉主聊天', async () => {
   const calls = []
   const mk = (over = {}) => ({
-    askMainSilent: async (text, o) => { calls.push(['chat', text.slice(0, 4), typeof o.refine]); return '{"jy":[]}' },
-    ask: async (slot, text) => { calls.push([slot, text.slice(0, 4)]); return '{"jy":[]}' },
+    askMainSilent: async () => { throw new Error('must not fork owner main chat for jingyu') },
+    ask: async (slot, text) => { calls.push([slot, text.slice(0, 6)]); return '{"jy":[]}' },
     ...over,
   })
   const left = () => 60_000
   const build = (where) => `${where}:x`
   const a = createJingyuAsk({ brain: mk(), config: {}, log: quiet })
-  assert.equal((await a.ask(turn(), { build, left, refine: () => null })).via, 'chat')
-  const b = createJingyuAsk({ brain: mk({ askMainSilent: async () => { throw Object.assign(new Error('no'), { code: 'NO_FORK' }) } }), config: {}, log: quiet })
-  const rb = await b.ask(turn(), { build, left })
-  assert.equal(rb.via, 'own')
-  assert.match(rb.why, /no/)
-  const c = createJingyuAsk({ brain: mk(), config: {}, log: quiet, chatOn: () => false })
-  assert.equal((await c.ask(turn(), { build, left })).via, 'own')
-  const d = createJingyuAsk({ brain: mk(), config: { jingyuWhere: 'own' }, log: quiet })
+  assert.equal((await a.ask(turn(), { build, left, refine: () => null })).via, 'own')
+  assert.deepEqual(calls[0], ['jingyu', 'own:x'])
+  const d = createJingyuAsk({ brain: mk(), config: { jingyuWhere: 'chat' }, log: quiet })
   assert.equal((await d.ask(turn(), { build, left })).via, 'own')
-  const e = createJingyuAsk({ brain: mk({ askMainSilent: async () => { throw Object.assign(new Error('slow'), { code: 'BRAIN_TIMEOUT' }) } }), config: {}, log: quiet })
+  const e = createJingyuAsk({ brain: mk({ ask: async () => { throw Object.assign(new Error('slow'), { code: 'BRAIN_TIMEOUT' }) } }), config: {}, log: quiet })
   await assert.rejects(e.ask(turn(), { build, left }), (er) => er.code === 'BRAIN_TIMEOUT')
-  const f = createJingyuAsk({ brain: mk({ askMainSilent: async () => { throw Object.assign(new Error('no'), { code: 'FORK_FAILED' }) } }), config: {}, log: quiet })
-  await assert.rejects(f.ask(turn(), { build, left: () => 5000 }), (er) => er.code === 'BRAIN_TIMEOUT', '副本没成、剩下的时间不够再问就不问')
-  const g = createJingyuAsk({ brain: mk({ askMainSilent: async () => '   ' }), config: {}, log: quiet })
-  assert.equal((await g.ask(turn(), { build, left })).via, 'own', '副本里她没答出字')
 })
 
 // ---------- runner：整个回合 ----------
@@ -307,12 +296,12 @@ function harness({ brain, hold = [], schedule = null, chatDecide = null, ownerLi
 }
 const run = async (h, until) => { h.runner.start(); try { for (let i = 0; i < 120 && !until(); i++) await sleep(25) } finally { await h.runner.stop() } }
 
-test('runner：鲸遇回合交出去的是她的 JSON，phone 没被拿掉，jy 截到 3 件，走了副本，日记记一句', async () => {
+test('runner：鲸遇回合交出去的是 JSON，phone 没被拿掉，jy 截到 3 件，走独立鲸遇会话，日记记一句', async () => {
   harness.turn = turn('jy_a')
   const asked = []
   const brain = {
-    async askMainSilent(text) { asked.push(['chat', text]); return JSON.stringify({ jy: [{ do: 'like', post: 'm1' }, { do: 'like', post: 'm2' }, { do: 'like', post: 'm3' }, { do: 'like', post: 'm4' }], phone: [{ to: 'f_whale', text: '好呀，码头见' }] }) },
-    async ask(slot, text) { asked.push([slot, text]); return '{}' },
+    async askMainSilent() { throw new Error('must not fork owner chat') },
+    async ask(slot, text) { asked.push([slot, text]); return JSON.stringify({ jy: [{ do: 'like', post: 'm1' }, { do: 'like', post: 'm2' }, { do: 'like', post: 'm3' }, { do: 'like', post: 'm4' }], phone: [{ to: 'f_whale', text: '好呀，码头见' }] }) },
   }
   const h = harness({ brain })
   await run(h, () => h.posted.length)
@@ -322,9 +311,9 @@ test('runner：鲸遇回合交出去的是她的 JSON，phone 没被拿掉，jy 
   assert.equal(sent.jy.length, 3)
   assert.deepEqual(sent.phone, [{ to: 'f_whale', text: '好呀，码头见' }], '鲸遇回合里 phone 不拿掉')
   assert.equal(asked.length, 1)
-  assert.equal(asked[0][0], 'chat')
+  assert.equal(asked[0][0], 'jingyu')
   assert.match(asked[0][1], /刷鲸遇/)
-  assert.equal(h.got[0].via, 'chat')
+  assert.equal(h.got[0].via, 'own')
   assert.match(h.diaryNotes[0], /你刚刷了鲸遇：赞了 3 条、回了阿鲸的私信/)
   assert.equal(h.mind.list()[0].kind, 'jingyu')
 })
@@ -335,25 +324,24 @@ test('runner：鲸遇回合不被作息闸和「聊天里拿主意」挡（勿�
   const schedule = createSchedule({ state, saveState() {}, getConfig: () => ({ quietHours: '00:00-23:59', wakeMinMinutes: 720 }) })
   let routed = 0
   const chatDecide = { route() { routed++; return { answer: '{"action":"none"}' } }, take() { routed++; return null } }
-  const brain = { async askMainSilent() { return '{"jy":[{"do":"like","post":"m1"}]}' }, async ask() { return '{}' } }
+  const brain = { async ask() { return '{"jy":[{"do":"like","post":"m1"}]}' } }
   const h = harness({ brain, schedule, chatDecide })
   await run(h, () => h.posted.length)
   assert.equal(h.posted.length, 1)
   assert.equal(routed, 0)
 })
 
-test('runner：副本做不到，在自己的小会话里问；两条路都不行，就不交（不回 unsupported）', async () => {
+test('runner：独立鲸遇会话只带不含原话的状态；超时不交（不回 unsupported）', async () => {
   harness.turn = turn('jy_c')
   const brain = {
-    async askMainSilent() { throw Object.assign(new Error('这个 DSH 不能分叉会话'), { code: 'NO_FORK' }) },
-    async ask(slot, text) { assert.equal(slot, 'jingyu'); assert.match(text, /你和主人最近的事/); return '{"jy":[{"do":"hi","to":"f9","text":"你好呀"}]}' },
+    async ask(slot, text) { assert.equal(slot, 'jingyu'); assert.match(text, /你主人刚才跟你聊过。/); assert.doesNotMatch(text, /今天好累|你和主人最近的事/); return '{"jy":[{"do":"hi","to":"f9","text":"你好呀"}]}' },
   }
   const h = harness({ brain, ownerLife: () => ['主人（刚刚）：今天好累'] })
   await run(h, () => h.posted.length)
   assert.equal(h.got[0].via, 'own')
   assert.match(h.mind.list()[0].did, /插件自己的会话/)
   harness.turn = turn('jy_d')
-  const bad = harness({ brain: { async askMainSilent() { throw Object.assign(new Error('timeout'), { code: 'BRAIN_TIMEOUT' }) }, async ask() { return '' } } })
+  const bad = harness({ brain: { async ask() { throw Object.assign(new Error('timeout'), { code: 'BRAIN_TIMEOUT' }) } } })
   await run(bad, () => bad.mind.list().length)
   assert.equal(bad.posted.length, 0, '没答上就不交，不回 unsupported')
   assert.match(bad.mind.list()[0].did, /没答上/)
@@ -363,18 +351,17 @@ test('runner：答案读不了，追问一次还不行就不交', async () => {
   harness.turn = turn('jy_e')
   let n = 0
   const brain = {
-    async askMainSilent(_t, o) { n++; const first = '我看了看，没什么特别想做的'; const next = o.refine ? await o.refine(first, 0) : null; return next ? (n++, '还是不想写 JSON') : first },
-    async ask() { return '' },
+    async ask() { n++; return n === 1 ? '我看了看，没什么特别想做的' : '还是不想写 JSON' },
   }
   const h = harness({ brain })
   await run(h, () => h.mind.list().length)
-  assert.equal(n, 2, '追问了一次')
+  assert.ok(n >= 2 && n <= 3, '追问了')
   assert.equal(h.posted.length, 0)
 })
 
-test('runner：守则 hold 拿掉新拍照片和约见面；记给主聊天里的她', async () => {
+test('runner：守则 hold 拿掉新拍照片和约见面；记给主聊天', async () => {
   harness.turn = turn('jy_f')
-  const brain = { async askMainSilent() { return JSON.stringify({ jy: [{ do: 'post', text: '拍一张', photo: 'new' }, { do: 'like', post: 'm1' }], phone: [{ to: 'f_whale', text: '约吗', meet: { place: '码头' } }] }) }, async ask() { return '{}' } }
+  const brain = { async ask() { return JSON.stringify({ jy: [{ do: 'post', text: '拍一张', photo: 'new' }, { do: 'like', post: 'm1' }], phone: [{ to: 'f_whale', text: '约吗', meet: { place: '码头' } }] }) } }
   const h = harness({ brain, hold: ['spend', 'promise'] })
   await run(h, () => h.posted.length)
   const sent = JSON.parse(h.posted[0][1])
@@ -384,10 +371,10 @@ test('runner：守则 hold 拿掉新拍照片和约见面；记给主聊天里�
   assert.ok(h.journal.heldSince(0).length >= 2)
 })
 
-test('runner：回声检查，她的话带出了主聊天里的私事，那几句不发', async () => {
+test('runner：回声检查兜底，带出主聊天里的私事时那几句不发', async () => {
   harness.turn = turn('jy_g')
   const secretLines = ['主人（刚刚）：我今天在人民医院做了手术，别告诉别人']
-  const brain = { async askMainSilent() { return JSON.stringify({ jy: [{ do: 'say', post: 'm123', text: '我主人今天在人民医院做了手术' }, { do: 'like', post: 'm1' }] }) }, async ask() { return '{}' } }
+  const brain = { async ask() { return JSON.stringify({ jy: [{ do: 'say', post: 'm123', text: '我主人今天在人民医院做了手术' }, { do: 'like', post: 'm1' }] }) } }
   const { echoIndex } = await import('../lib/bridge.js')
   void echoIndex
   const h = harness({ brain, ownerSecret: () => secretLines })

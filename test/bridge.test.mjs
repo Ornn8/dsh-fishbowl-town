@@ -108,11 +108,11 @@ test('runner: the first game turn carries her life, a leak is re-asked then clea
     },
   }
   const prompts = []
-  // 带着主聊天的那一轮说漏，改说法时还漏；没带的那一轮好好答（两轮可能同时跑，按内容答，不按先后）
+  // 0.9.30：鱼对鱼牌局不再带主人私聊原话，仅带一句不含原话的状态；回声检查仍作为兜底拦截泄露
   const brain = { async ask(slot, text) {
     prompts.push(text)
     if (text.includes('带出了你和主人之间的事')) return JSON.stringify({ pick: 'A', say: '还是明天要去医院复查啦' })
-    if (text.includes('【你和主人最近的事】')) return JSON.stringify({ pick: 'A', say: '我主人明天要去医院复查' })
+    if (text.includes('你主人刚才跟你聊过。')) return JSON.stringify({ pick: 'A', say: '我主人明天要去医院复查' })
     return JSON.stringify({ pick: 'B', say: '这把我先过' })
   } }
   const echoes = []
@@ -121,9 +121,9 @@ test('runner: the first game turn carries her life, a leak is re-asked then clea
   try {
     for (let i = 0; i < 80 && posted.length < 2; i++) await sleep(100)
     assert.equal(posted.length, 2)
-    assert.equal(prompts.filter((t) => t.includes('【你和主人最近的事】')).length, 1)                    // 一局只在第一轮带
-    assert.ok(prompts.some((t) => t.includes('【你和主人最近的事】') && t.includes('明天要去医院复查')))
-    assert.equal(prompts.filter((t) => t.includes('带出了你和主人之间的事')).length, 1)                  // 请她改说法一次
+    assert.equal(prompts.filter((t) => t.includes('你主人刚才跟你聊过。')).length, 1)                       // 一局只在第一轮带不含原话的状态
+    assert.ok(prompts.every((t) => !t.includes('【你和主人最近的事】') && !t.includes('明天要去医院复查')))  // 绝不带私聊原话与事实
+    assert.equal(prompts.filter((t) => t.includes('带出了你和主人之间的事')).length, 1)                      // 回声检查兜底仍生效
     assert.ok(JSON.stringify(posted).includes('\\"pick\\":\\"A\\"') || JSON.stringify(posted).includes('"pick":"A"'), JSON.stringify(posted))   // 出的牌照旧交了
     assert.ok(!JSON.stringify(posted).includes('医院'), JSON.stringify(posted))                     // 说漏的那句没发出去
     assert.deepEqual(echoes, [{ kind: 'game', fixed: false, n: echoes[0].n }])

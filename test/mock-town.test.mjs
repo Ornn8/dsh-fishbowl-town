@@ -372,16 +372,17 @@ test('her chat with him is found by itself, gets the town news, and her town cho
     assert.equal(rows.latest, chat.sid)
     assert.ok(rows.items.some((x) => x.sid === chat.sid && x.title === '和小圆子聊天'))
     assert.ok(rows.items.every((x) => !/^鱼缸小镇/.test(x.title)), 'her town sessions are not offered')
-    // her decision turn carries their life (and is told to keep it private)
+    // 0.9.30 隐私修复：上岛拿主意与碰面串门回合绝不带主人私聊原话，仅带一句不含原话的状态
     await post('/mock/agency')
     const mind = await waitFor(() => seen.filter((x) => x.last.includes('该你自己拿主意')).pop()?.last, 30_000)
-    assert.match(mind, /【你和主人最近的事】/)
-    assert.match(mind, /没睡好|洗个澡|早点睡/)
-    assert.match(mind, /一件都不提，换个说法/)
+    assert.match(mind, /你主人刚才跟你聊过。/)
+    assert.doesNotMatch(mind, /【你和主人最近的事】|没睡好|洗个澡|早点睡|日语作业/)
     // a visit turn too
     await post('/mock/visit', { lines: 2 })
     await waitFor(async () => (await report()).visits.length === 1, 60_000)
-    assert.match(seen.find((x) => x.title === '鱼缸小镇 · 串门').last, /【你和主人最近的事】/)
+    const visitPrompt = seen.find((x) => x.title === '鱼缸小镇 · 串门').last
+    assert.match(visitPrompt, /你主人刚才跟你聊过。/)
+    assert.doesNotMatch(visitPrompt, /【你和主人最近的事】|没睡好|洗个澡|早点睡|日语作业/)
     // 0.2.10: town news never become a turn in her chat with him (it bent her everyday replies); 0.3.3: ordinary news are not retold by her model at all
     const before = host.sessions.get(chat.sid).messages.length
     await post('/mock/game', { rounds: 2 })
@@ -626,7 +627,8 @@ test('decide quietly: the plugin asks her outside his chat (with their recent wo
     const asked = await waitFor(() => seen.find((x) => x.last.includes('【鱼缸小镇插件 · 问你】')), 30_000)
     assert.notEqual(asked.title, '和小圆子聊天')
     assert.match(asked.last, /不发给他，也不会出现在你们的聊天里/)
-    assert.match(asked.last, /我去写作业啦/)
+    assert.match(asked.last, /你主人刚才跟你聊过。/)
+    assert.doesNotMatch(asked.last, /我去写作业啦/)
     const s = host.sessions.get(chat.sid)
     assert.ok(!s.messages.some((m) => /鱼缸小镇插件 · 问你|小镇打算/.test(m.text || '')), 'nothing about her town plan in his chat')
     // the next decision turn is the town session, told this is her own plan

@@ -84,13 +84,12 @@ test('整个插件：jingyu 回合在主聊天的副本里答；一天几次告�
   const sent = JSON.parse(posted[0][1])
   assert.deepEqual(sent.jy, [{ do: 'like', post: 'm1' }])
   assert.deepEqual(sent.phone, [{ to: 'f_whale', text: '好呀，码头见' }])
-  // 在副本里问的：带着聊天历史，主聊天里一个字没多，副本归档
+  // 0.9.30 隐私修复：在插件独立鲸遇会话里答，绝不分叉带入主人主聊天历史，主聊天也不多一个字
   assert.equal(asked.length, 1)
   assert.notEqual(asked[0].sessionId, chat.sid)
-  assert.ok(asked[0].history.includes('今天好累'))
+  assert.ok(!asked[0].history.some((x) => /今天好累|早点休息/.test(x)), '鲸遇回合绝不带主人私聊原话')
   assert.equal(host.sessions.get(chat.sid).messages.length, before, '主聊天没有这一来一回')
-  const fork = host.forks[0]
-  assert.ok(fork && host.ctx.workspaceRegistry.archivedSessionIds.includes(fork))
+  assert.equal(host.forks.length, 0, '不再分叉主人主聊天')
   // 日记里记了一句
   const st = JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8'))
   assert.ok((st.diary || []).some((e) => /你刚刷了鲸遇：赞了 1 条、回了阿鲸的私信/.test(e.text)), '日记里有一句')
@@ -99,7 +98,7 @@ test('整个插件：jingyu 回合在主聊天的副本里答；一天几次告�
   // 设置：默认 10，工具和页面
   const s0 = await getState()
   assert.equal(s0.jingyuPerDay, 10)
-  assert.equal(s0.jingyuWhere, 'chat')
+  assert.equal(s0.jingyuWhere, 'own')
   assert.ok(host.tools.has('fishbowl_town_jingyu'))
   // 0 和负数按 1 并提示；报给小镇
   const zero = await save({ jingyuPerDay: 0 })

@@ -98,9 +98,10 @@ test('0.9.18 privacy 2: 「最近的事」 off (owner switched it off / paused a
   const h = await runGame({ ownerLife: lifeIn, ownerSecret: () => on.cl.ownerLife(), say: '这把我先过' })
   for (const p of h.prompts) assert.doesNotMatch(p, /你和主人最近的事|医院|QQ/)
   assert.equal(h.echoes.length, 0)
-  // on: the scrubbed lines ride in
+  // on: 0.9.30 仅带不含原话的状态，绝不把私聊原话或事实塞进回合
   const c = await runGame({ ownerLife: () => scrubLife(on.cl.ownerLife()), ownerSecret: () => on.cl.ownerLife(), say: '这把我先过' })
-  assert.ok(c.prompts.some((p) => p.includes('【你和主人最近的事】') && p.includes('明天要去医院复查') && !p.includes('123456789')))
+  assert.ok(c.prompts.some((p) => p.includes('你主人刚才跟你聊过。')))
+  for (const p of c.prompts) assert.doesNotMatch(p, /【你和主人最近的事】|明天要去医院复查|123456789/)
 })
 
 test('0.9.18 privacy 3: the echo check compares with the raw words, so a number she repeats is caught', async () => {

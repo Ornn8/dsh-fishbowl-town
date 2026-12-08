@@ -31,7 +31,9 @@ test('her plan line is read from her reply; the ask says it is the plugin and sh
   assert.match(ask, /码头上有人在泡水/)
   assert.match(ask, /最后单独一行写「【小镇打算】你要做的事」/)
   assert.match(ask, /不发给他，也不会出现在你们的聊天里/)
-  assert.match(buildAsk(agencyTurn('y'), ['主人（1 分钟前）：想吃面']), /你和主人最近的事[^\n]*\n主人（1 分钟前）：想吃面/)
+  const askWithLife = buildAsk(agencyTurn('y'), ['主人（1 分钟前）：想吃面'])
+  assert.match(askWithLife, /你主人刚才跟你聊过。/)
+  assert.doesNotMatch(askWithLife, /想吃面|你和主人最近的事/)
 })
 
 test('0.9.2 a decision turn is her own quiet think (never his chat), with their recent chat; her plan becomes her own wish; the next turn is the town session following it', async () => {
@@ -41,7 +43,8 @@ test('0.9.2 a decision turn is her own quiet think (never his chat), with their 
   for (let i = 0; i < 20 && w.decide.busy; i++) await sleep(5)
   assert.equal(w.asked.length, 1)
   assert.deepEqual(w.brain.slots, ['agency'])
-  assert.match(w.asked[0], /今天好累，想吃面/)
+  assert.match(w.asked[0], /你主人刚才跟你聊过。/)
+  assert.doesNotMatch(w.asked[0], /今天好累|想吃面/)
   assert.equal(w.journal.pendingWish(), '去码头泡一会儿')
   assert.equal(w.journal.wishIsOwn(), true)
   assert.match(w.journal.report(), /你定了小镇的打算：「去码头泡一会儿」/)
@@ -362,28 +365,26 @@ test('0.9.18 the decide ask carries the scrubbed life (same as the town turns); 
     const decide = createChatDecide({ brain, chatLink, journal, log, config: {}, state, ownerLife })
     return { journal, asked, decide }
   }
-  // no injected ownerLife: falls back to scrubbing chatLink's lines
+  // 0.9.30：后台规划也不带主人私聊原话与事实，仅在有近期聊天时附不含原话的状态
   const a = mk()
   a.decide.take(agencyTurn('p1'))
   for (let i = 0; i < 20 && a.decide.busy; i++) await sleep(5)
   assert.equal(a.asked.length, 1)
-  assert.doesNotMatch(a.asked[0], /138|8000|abc@example\.com/)
-  assert.match(a.asked[0], /（一串数字）/)
-  assert.match(a.asked[0], /（邮箱）/)
-  assert.match(a.asked[0], /明天去火车站/)
+  assert.match(a.asked[0], /你主人刚才跟你聊过。/)
+  assert.doesNotMatch(a.asked[0], /138|8000|abc@example\.com|明天去火车站|你和主人最近的事/)
   assert.equal(a.journal.pendingWish(), '去火车站接 （一串数字） 的朋友')
-  // injected (index.js: echoOff -> []): the ask has no 「你和主人最近的事」 at all
+  // injected (index.js: echoOff -> []): the ask has no owner status at all
   const b = mk({ ownerLife: () => [] })
   b.decide.take(agencyTurn('p2'))
   for (let i = 0; i < 20 && b.decide.busy; i++) await sleep(5)
   assert.equal(b.asked.length, 1)
-  assert.doesNotMatch(b.asked[0], /你和主人最近的事|火车站/)
-  // injected lines are used as given
+  assert.doesNotMatch(b.asked[0], /你主人刚才跟你聊过|你和主人最近的事|火车站/)
+  // injected lines still emit only non-verbatim status, never raw text
   const c = mk({ ownerLife: () => ['主人（1 分钟前）：想吃面'] })
   c.decide.take(agencyTurn('p3'))
   for (let i = 0; i < 20 && c.decide.busy; i++) await sleep(5)
-  assert.match(c.asked[0], /想吃面/)
-  assert.doesNotMatch(c.asked[0], /火车站/)
+  assert.match(c.asked[0], /你主人刚才跟你聊过。/)
+  assert.doesNotMatch(c.asked[0], /想吃面|火车站/)
 })
 
 test('0.9.18 a wish from the main-chat tool is stored scrubbed too', () => {
