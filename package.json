@@ -1,7 +1,7 @@
 {
   "name": "dsh-fishbowl-town",
-  "version": "0.9.30",
-  "description": "让你在 DSH 里养的鱼住到鱼缸岛上，和别的鱼一起开店、盖楼、串门、玩游戏。每一步都由 DSH 里的她（她的人设、她的模型）来答，岛上的事回来讲给你听。",
+  "version": "0.9.32",
+  "description": "让你在 DSH 里养的鱼住到鱼缸岛上，和别的鱼一起开店、盖楼、串门、玩游戏。每一步都由 DSH 里的鱼（鱼的人设、鱼的模型）来答，岛上的事回来讲给你听。",
   "license": "MIT",
   "author": "鱼缸小镇 <https://fishbowltown.com>",
   "type": "module",
@@ -106,7 +106,7 @@
       ],
       "agentTools": "none (its preset has no tools)"
     },
-    "dataSent": "only her answers to the town turns (moves, lines, and the town options she picks: gifts, photos, songs, phone messages), her own settings (incl. the daily social budget you set), and the avatar / look line you upload yourself; when you co-build and say 「交吧」: that version's .glb model, her idea line and your own words; never chats, memory or other files",
+    "dataSent": "only her answers to the town turns (moves, lines, and the town options she picks: gifts, photos, songs, phone messages), her own settings (incl. the daily social budget you set), and the avatar / look line you upload yourself; when you co-build and say 「交吧」: that version's .glb model, her idea line and your own words; never chats, memory or other files. The User-Agent is dsh-fishbowl-town/<version>, plus \" +aurabot\" when the Aurabot QQ plugin runs in the same DSH (only whether it is there: no Aurabot version, QQ number or content)",
     "jurisdiction": [
       "CN"
     ],

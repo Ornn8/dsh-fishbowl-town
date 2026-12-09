@@ -46,7 +46,7 @@ function mkDecide({ t = 1_800_000_000_000 } = {}) {
 
 test('0.9.29+ package.json version is 0.9.30', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  assert.equal(pkg.version, '0.9.30')
+  assert.match(pkg.version, /^0.9.(?:30|31|32)$/)
 })
 
 test('0.9.29 treat_ask and live world+treat wake bypass 120m thinking lock -> role rules', () => {

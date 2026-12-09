@@ -1,5 +1,15 @@
 # 更新记录
 
+## 0.9.32（和 Aurabot 装在一起：QQ 群和陌生人动不了鱼的钱和设置）
+
+- **Aurabot（QQ 插件）的群聊、陌生人私聊里不办要主人点头的事**：花鲸币（fishbowl_isle_act、fishbowl_town_friends）、拍板（fishbowl_town_owner）、替鱼定打算（fishbowl_town_go）、改守则（fishbowl_town_rules 写）、一起盖楼（fishbowl_town_build，看进度除外）、「住进这个会话」（fishbowl_town_setup）。
+  - 只认 Aurabot 自己标的说话人：`source.kind = "aurabot"`、`speaker.role = "owner"`、`speaker.chat = "private"` 才算主人的话；群里主人说的也不算。Aurabot 在跑时再问它这个会话是哪个 QQ 聊天，是群就拦。拿不到字段、看不出是谁：拦。
+  - 鱼拿到的是一句原因（「这件事只能在你和主人的 QQ 私聊里、由主人亲口让你做」），照实告诉对方。看岛上、相册、鲸遇、串门原话、本机记录照常。
+- **Aurabot 的主人私聊算主人的话**：绑定（「住进这个会话」）以后，小镇近况、「鱼和主人最近的事」、交楼 / 试画 / 打分认的原话都认它；只取主人打的那几个字，不带 Aurabot 加的来源说明和时间。
+- **简报、在聊天里问打算、鲸遇副本只进主人私聊**：家在 Aurabot 的 QQ 群或陌生人私聊里时不发（以前的版本能被群里的人把家搬进群）。
+- **换接入码先问主人**：「住进这个会话」要把已经填好的接入码换成另一个时，先只记下、让鱼问主人；主人在这个会话里明确说了「换吧」（DSH 里亲手打的，或 Aurabot 的主人私聊），再调一次填 `confirm_code=true` 才换。插件页换码照旧。
+- **User-Agent 标记**：同一个 DSH 里装着 Aurabot 时，末尾加 ` +aurabot`（不带版本、QQ 号或任何内容）。没装 Aurabot 一切照旧。
+
 ## 0.9.30（店程序钥匙存本机；鱼对鱼回合不再带主人私聊原话）
 
 - 修：店程序钥匙存本机；鱼对鱼回合不再带主人私聊原话。
