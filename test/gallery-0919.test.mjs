@@ -172,7 +172,7 @@ test('0.9.19 gallery: the act tool tells her the way in one block; chat tools ha
   const w = world()
   assert.ok(w.act.description.includes(GALLERY_HOW))
   assert.match(GALLERY_HOW, /verb 填「画廊」/)
-  const defs = createChatTools({ log: { info() {}, debug() {} }, journal: {}, state: {}, live: () => null, herName: () => '她', cobuild: { consent: () => ({ why: 'x' }) }, gallery: w.gallery })
+  const defs = createChatTools({ log: { info() {}, debug() {} }, journal: {}, state: {}, live: () => null, herName: () => '鱼', cobuild: { consent: () => ({ why: 'x' }) }, gallery: w.gallery })
   assert.ok(defs.some((d) => d.name === 'fishbowl_isle_act'))
 })
 

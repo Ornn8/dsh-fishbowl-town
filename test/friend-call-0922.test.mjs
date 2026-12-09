@@ -46,7 +46,7 @@ test('a friend-call turn while she is being asked, or within the two hours, is a
   assert.deepEqual(w.decide.route(turn('f2', ['friend_call', 'world'])), { role: 'execute' }, 'her own plan first: that call answers the friend too')
   const w2 = world()
   w2.state.chatDecideAt = 1_800_000_000_000 - 30 * 60_000
-  assert.deepEqual(w2.decide.route(turn('f3', ['friend_call', 'world'])), { role: 'friend' }, 'not 「等聊天里的她定」 without wake either')
+  assert.deepEqual(w2.decide.route(turn('f3', ['friend_call', 'world'])), { role: 'friend' }, 'not 「等聊天里的鱼定」 without wake either')
   assert.ok(w2.decide.route(turn('x1', ['world'])).answer, 'a turn without the mark is as before')
 })
 
@@ -65,5 +65,5 @@ test('the town session hears a friend is calling; her chat and the mind log say 
   w.decide.after('friend', { action: 'none', note: '过去坐坐' })
   assert.match(w.notes[0], /^有朋友叫你，你在岛上当场定了/)
   assert.match(decidedLine('wake', { action: 'none' }), /^你自己定的时间到了/)
-  assert.match(whyText(turn('w1', ['friend_call', 'wake']), 'friend'), /朋友叫她/)
+  assert.match(whyText(turn('w1', ['friend_call', 'wake']), 'friend'), /朋友叫鱼/)
 })

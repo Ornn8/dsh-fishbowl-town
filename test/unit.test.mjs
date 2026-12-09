@@ -61,7 +61,7 @@ test('her own plan from the owner chat reaches her town decisions and visits (0.
   assert.match(own, /你自己定的打算/)
   assert.doesNotMatch(own, /主人刚才在聊天里跟你说/)
   assert.match(buildTurnPrompt(agency, { wish: '去打两把海龟汤' }), /主人刚才在聊天里跟你说/)
-  const visit = { turn_id: 'ot_3', kind: 'visit', packet: { as: '林蓝', messages: [{ role: 'user', content: '她来串门了' }], reply: { format: 'json' } } }
+  const visit = { turn_id: 'ot_3', kind: 'visit', packet: { as: '林蓝', messages: [{ role: 'user', content: '鱼来串门了' }], reply: { format: 'json' } } }
   assert.match(buildTurnPrompt(visit, { plan: '去面包房烤个面包' }), /你自己这会儿的打算[\s\S]*面包房/)
   assert.doesNotMatch(buildTurnPrompt(visit, {}), /你自己这会儿的打算/)
 })

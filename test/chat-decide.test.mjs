@@ -260,7 +260,7 @@ test('0.9.3 visit target: a real id or her name, never the placeholder (11-19 �
   for (const role of ['execute', undefined]) {
     const text = buildTurnPrompt(turn, { wish: '去找鱼圆串门', wishOwn: true, role })
     assert.doesNotMatch(text, /"target": "fish_id"/)
-    assert.match(text, /名单里没有的鱼，直接写她的名字/)
+    assert.match(text, /名单里没有的鱼，直接写鱼的名字/)
   }
 })
 
@@ -294,7 +294,7 @@ test("0.9.8 'wake': inside decideEveryMinutes the town session decides now (role
   assert.match(p, /你上次自己定的再拿主意的时间/)
 })
 
-test("0.9.9 'pulled' after 「去小镇」 (her words kept): the town session decides now (role pull), never 「等聊天里的她定」; the plugin's start pull still waits", async () => {
+test("0.9.9 'pulled' after 「去小镇」 (her words kept): the town session decides now (role pull), never 「等聊天里的鱼定」; the plugin's start pull still waits", async () => {
   const start = world()
   assert.ok(start.decide.route(agencyTurn('p0', ['pulled', 'table'])).answer, 'start pull, nothing kept: as before')
   const w = world()

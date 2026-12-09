@@ -443,7 +443,7 @@ test('the tool: main-chat only (masked from town sessions), session id passed fo
   assert.match((await createBuildTool({}).execute({ do: 'status' }, exec)).text, /还不能一起盖楼/)
   for (const w of ['交吧', '盖吧', 'Blender', '鲸币', '不劝他花钱', 'over_owner']) assert.ok(tool.description.includes(w), w)
   assert.doesNotMatch(tool.description, /¥|充值/)
-  const defs = createChatTools({ log: { info() {}, debug() {} }, journal: {}, state: {}, live: () => null, herName: () => '她', cobuild: fake })
+  const defs = createChatTools({ log: { info() {}, debug() {} }, journal: {}, state: {}, live: () => null, herName: () => '鱼', cobuild: fake })
   assert.ok(defs.some((d) => d.name === BUILD_TOOL))
   assert.match(defs.find((d) => d.name === 'fishbowl_town_go').description, /fishbowl_town_build/)
   assert.match(BUILD_HERE, /fishbowl_town_build/)

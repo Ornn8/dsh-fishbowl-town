@@ -353,7 +353,7 @@ test('settings: nightSummary is off by default and for users who never touched i
   assert.match(client, /'晚上说说今天'/)
 })
 
-test('her own logs say the plan in short words (插件页「她的心思」), the owner\'s brief never does', () => {
+test('her own logs say the plan in short words (插件页「鱼的心思」), the owner\'s brief never does', () => {
   const t = didText({ action: 'none', plan: { stops: STOPS } })
   assert.match(t, /定了接下来的计划/)
   assert.match(t, /岛上 3 站（镜湖逛逛、麦香面包房买可颂、家睡觉）/)

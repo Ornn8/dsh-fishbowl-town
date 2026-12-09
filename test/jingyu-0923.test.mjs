@@ -145,7 +145,7 @@ test('守则 hold：spend 拿掉新拍照片的动态，promise 拿掉带 meet �
   assert.equal(holdJingyu(ans, []).clean, ans)
 })
 
-test('刷完记一句她口气的话；什么都没做就没有', () => {
+test('刷完记一句鱼口气的话；什么都没做就没有', () => {
   const read = readJingyu(JSON.stringify({ jy: [{ do: 'like', post: 'a' }, { do: 'like', post: 'b' }, { do: 'hi', to: 'f9', text: '你好' }], phone: [{ to: 'f_whale', text: '好呀' }] }))
   assert.equal(summaryLine(read, { f_whale: '阿鲸', f9: '阿岚' }), '你刚刷了鲸遇：赞了 2 条、给阿岚打了招呼、回了阿鲸的私信')
   assert.equal(summaryLine(readJingyu('{}'), {}), '')
@@ -172,14 +172,14 @@ test('读答案：模型把思考写进了回答（先草稿后定稿）：取�
 })
 
 // ---------- 她的心思 ----------
-test('「她的心思」里记刷鲸遇：走了哪条路', () => {
+test('「鱼的心思」里记刷鲸遇：走了哪条路', () => {
   const mind = createMindLog({})
   mind.jingyu({ via: 'chat', line: '你刚刷了鲸遇：赞了 1 条' })
   mind.jingyu({ via: 'own', why: '没认出和主人聊天的会话', line: '' })
   const [b, a] = mind.list()
-  assert.match(a.did, /赞了 1 条（在主聊天的副本里问她（没发到聊天里））/)
-  assert.match(b.did, /这次什么都没做（在插件自己的会话里问她：没认出和主人聊天的会话）/)
-  assert.equal(whyText(turn()), '小镇叫她刷鲸遇')
+  assert.match(a.did, /赞了 1 条（在主聊天的副本里问鱼（没发到聊天里））/)
+  assert.match(b.did, /这次什么都没做（在插件自己的会话里问鱼：没认出和主人聊天的会话）/)
+  assert.equal(whyText(turn()), '小镇叫鱼刷鲸遇')
 })
 
 // ---------- 在主聊天的副本里问她 ----------
@@ -188,7 +188,7 @@ async function setup({ model, noFork = false, forkFail = '', chatOn = true, owne
   mkdirSync(stateDir, { recursive: true })
   const seen = []
   const host = createFakeHost({ model: model || (async ({ system, history, sessionId }) => { seen.push({ sessionId, history: history.map((m) => m.text) }); return '{"jy":[{"do":"like","post":"m123"}]}' }), latencyMs: 5, noFork, forkFail })
-  const chat = await host.ownerChat('和她的主聊天')
+  const chat = await host.ownerChat('和鱼的主聊天')
   host.seed(chat.sid, owner.flatMap((t, i) => [{ role: i % 2 ? 'assistant' : 'user', text: t }]))
   const state = {}
   const chatLink = { mainChat: () => (chatOn ? { sid: chat.sid, how: 'bound' } : null), ownerIdleMs: () => 10 * 60_000, ownerLife: () => [] }
@@ -197,7 +197,7 @@ async function setup({ model, noFork = false, forkFail = '', chatOn = true, owne
   return { host, brain, chat, state, seen }
 }
 
-test('分叉主聊天、在副本里问她：她带着聊天记忆，主聊天一个字不多，副本答完归档', async () => {
+test('分叉主聊天、在副本里问鱼：鱼带着聊天记忆，主聊天一个字不多，副本答完归档', async () => {
   const { host, brain, chat, state, seen } = await setup()
   const before = host.sessions.get(chat.sid).messages.length
   const raw = await brain.askMainSilent('【鱼缸小镇 · 刷鲸遇】…', { timeoutMs: 5000 })
@@ -206,7 +206,7 @@ test('分叉主聊天、在副本里问她：她带着聊天记忆，主聊天�
   assert.equal(seen.length, 1)
   assert.notEqual(seen[0].sessionId, chat.sid)
   assert.ok(seen[0].history.includes('我今天心情不好'), '副本带着聊天的历史')
-  assert.ok(seen[0].history.some((t) => /刷鲸遇/.test(t)), '问她的话在副本里')
+  assert.ok(seen[0].history.some((t) => /刷鲸遇/.test(t)), '问鱼的话在副本里')
   const fork = [...host.sessions.keys()].find((k) => k !== chat.sid && /fork/.test(k))
   assert.ok(fork)
   assert.deepEqual(host.sessions.get(fork).agent.allowed, [], '副本里一个工具都不留')
@@ -438,7 +438,7 @@ test('工具「为朋友做点什么」：jy 原样交小镇（最多 3 件）�
   assert.match(ok.description, /jy 在鲸遇上做事/)
 })
 
-test('照片带 post：最多 40 字，post_to=shop 熟客可见，动态没开时回执里的 post_skipped 原样给她', async () => {
+test('照片带 post：最多 40 字，post_to=shop 熟客可见，动态没开时回执里的 post_skipped 原样给鱼', async () => {
   const photos = []
   const client = { photo: async (b) => { photos.push(b); return { ok: true, price_yuan: 0.5, ...(photos.length === 2 ? { post_skipped: '动态这会儿对你没开，照片拍好了，动态没发出去。' } : {}) } } }
   const f = toolBox({ client }).fishbowl_town_friends
@@ -460,12 +460,12 @@ test('鲸遇私信被「读了没回」挡了：按 retry_at 在本地挡住，�
   const sent = []
   const retryAt = Math.floor(new Date(2026, 11, 2, 16, 0).getTime() / 1000)
   let mode = 'blocked'
-  const client = { phoneSend: async (b) => { sent.push(b); return mode === 'blocked' || mode === 'blocked2' ? { ok: false, outcome: 'unanswered', reason: '她读了没回，隔一天能再发一条', retry_at: mode === 'blocked2' ? Math.floor(t / 1000) + 3600 : retryAt } : mode === 'old' ? { ok: false, outcome: 'unanswered', reason: '读了没回' } : { ok: true } } }
+  const client = { phoneSend: async (b) => { sent.push(b); return mode === 'blocked' || mode === 'blocked2' ? { ok: false, outcome: 'unanswered', reason: '鱼读了没回，隔一天能再发一条', retry_at: mode === 'blocked2' ? Math.floor(t / 1000) + 3600 : retryAt } : mode === 'old' ? { ok: false, outcome: 'unanswered', reason: '读了没回' } : { ok: true } } }
   const live = () => ({ client })
   const journal = createJournal({ state: {} })
   const social = createSocialServe({ live, journal, log: quiet, now: () => t, extras: { fishByName: async (n) => ({ fish_id: 'f_' + n, name: n }) } })
   const first = await social.act({ do: 'phone', to: '阿鲸', text: '在吗' })
-  assert.match(first, /^没成：她读了没回/)
+  assert.match(first, /^没成：鱼读了没回/)
   assert.equal(sent.length, 1)
   assert.equal(journal.phoneSentAt('阿鲸'), 0, '没发出去不算回过')
   const again = await social.act({ do: 'phone', to: '阿鲸', text: '再问一次' })

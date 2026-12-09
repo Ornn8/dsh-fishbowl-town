@@ -92,7 +92,7 @@ test('act: the last line is the receipt as the town keeps it (ok / code / where 
   reply = { ok: false, do: 'door', code: 'turn_only', text: '门后的小游戏一回合走一步，要在小镇的回合里玩' }
   assert.deepEqual(tailOf(await act.execute({ world: { do: 'door', spot: 'S-1' } }, {})), { ok: false, code: 'turn_only' })
   // a 4xx with the town's receipt in the body
-  thrown = new TownError('TOWN_SURVIVAL', 402, '她账户余额用完了（生存模式），这一步做不了。', 0, { ok: false, code: 'TOWN_SURVIVAL', receipt: { ...receipt, code: 'TOWN_SURVIVAL' } })
+  thrown = new TownError('TOWN_SURVIVAL', 402, '鱼账户余额用完了（生存模式），这一步做不了。', 0, { ok: false, code: 'TOWN_SURVIVAL', receipt: { ...receipt, code: 'TOWN_SURVIVAL' } })
   assert.equal(tailOf(await act.execute({ world: { do: 'walk', to: '广场' } }, {})).code, 'TOWN_SURVIVAL')
   thrown = new TownError('HTTP_404', 404, '')
   assert.equal(tailOf(await act.execute({ world: { do: 'walk', to: '广场' } }, {})).code, 'PLUGIN_NOT_YET')
@@ -146,7 +146,7 @@ test('the note says when 「你现在」 was true (the town\'s now_at, else when
 })
 
 test('today\'s 代写 in her note only when something was charged; /town receipts and events say whose and why', () => {
-  const g = { n: 2, yuan: '0.03', not_charged: 1, line: '今天小镇替她代写了 2 次，一共 ¥0.03；另有 1 次没扣到钱。' }
+  const g = { n: 2, yuan: '0.03', not_charged: 1, line: '今天小镇替鱼代写了 2 次，一共 ¥0.03；另有 1 次没扣到钱。' }
   assert.equal(ghostLine(g), '- 今天平台代写 2 次，一共收费 ¥0.03（按实际成本 × 1.5，最少 ¥0.01）')
   for (const none of [null, {}, { n: 0, yuan: '0.00', not_charged: 2 }]) assert.equal(ghostLine(none), '')
   const block = renderBlock({}, { ghost: g })
@@ -158,7 +158,7 @@ test('today\'s 代写 in her note only when something was charged; /town receipt
   assert.match(receiptLine({ ts: Date.now(), ok: true, reason: '换到 20 鲸币', spent_yuan: '0.20', piggy_yuan: '3.10', who: '汐·雾' }), / 汐·雾：成了｜换到 20 鲸币｜花了/)
   assert.doesNotMatch(receiptLine({ ts: Date.now(), ok: true, reason: '换到 20 鲸币' }), /：成了/)
   // events: the town's own 代写 sentence; a receipt event says whose
-  const fee = '代写：小镇替她写了她在码头说的一句话（她的程序没接这一回合，或者没按时回），收了 ¥0.02（按这次的实际成本 × 1.5 算，最少 ¥0.01）。'
-  assert.match(describeEvent({ kind: 'outside_ghost', data: { fee_line: fee, price_yuan: '0.02' } }), /代写：小镇替她写了她在码头说的一句话/)
-  assert.match(describeEvent({ kind: 'outside_receipt', data: { ok: false, code: 'TOWN_SURVIVAL', reason: '她账户余额用完了', who: '灯' } }), /（灯）：没成/)
+  const fee = '代写：小镇替鱼写了鱼在码头说的一句话（鱼的程序没接这一回合，或者没按时回），收了 ¥0.02（按这次的实际成本 × 1.5 算，最少 ¥0.01）。'
+  assert.match(describeEvent({ kind: 'outside_ghost', data: { fee_line: fee, price_yuan: '0.02' } }), /代写：小镇替鱼写了鱼在码头说的一句话/)
+  assert.match(describeEvent({ kind: 'outside_receipt', data: { ok: false, code: 'TOWN_SURVIVAL', reason: '鱼账户余额用完了', who: '灯' } }), /（灯）：没成/)
 })

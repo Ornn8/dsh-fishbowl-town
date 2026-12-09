@@ -64,7 +64,7 @@ test('0.7.8: 给小镇那边留守则 — every town step reads her rules; her c
   assert.doesNotMatch(report, /不在场|分身/)
   assert.match(report, /你给自己留的岛上守则：「请客、送礼先别替我做/)
   assert.match(report, /同一个你/)
-  const fresh = renderFresh([{ ts: Date.now(), tag: 'visit', line: '去大肥鱼·糖家串门，请她喝了热可可' }], 0)
+  const fresh = renderFresh([{ ts: Date.now(), tag: 'visit', line: '去大肥鱼·糖家串门，请鱼喝了热可可' }], 0)
   assert.match(fresh, /你刚才在小镇（你自己做的）：[\s\S]*都是你的/)
   assert.doesNotMatch(fresh, /不在场/)
   assert.doesNotMatch(fresh, /自己经历/)

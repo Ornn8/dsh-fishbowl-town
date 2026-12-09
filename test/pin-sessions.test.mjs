@@ -40,7 +40,7 @@ test('pinSlotsOf: default is only 心思, an empty list means off, junk is dropp
 
 test('the current 心思 is pinned; every rotation moves the pin to the new one; archived ones are not pinned; his own pin stays', async () => {
   const { host, brain, state, reg } = setup()
-  const owner = await host.ownerChat('我和她的聊天')
+  const owner = await host.ownerChat('我和鱼的聊天')
   await reg.pinSession(owner.sid) // his own pin, before the plugin starts
   const seen = []
   for (let i = 0; i < 4; i++) {
@@ -286,15 +286,15 @@ test('mind log: newest first, capped at 30, kept on disk, plain words, no keys',
   let t = Date.UTC(2026, 10, 23, 1, 0)
   const log = createMindLog({ file, now: () => (t += 60_000) })
   const turn = { kind: 'agency', packet: { reasons: ['wake', 'invited'] } }
-  for (let i = 0; i < MIND_KEEP + 5; i++) log.decided(turn, { action: 'visit', target: '阿鲸' + i, place: 'cafe', note: '想她了 fbo_abcdefghijklmnop', plan: { hours: 2, doing: '去咖啡馆找阿鲸聊天' } }, { role: 'rules', receipt: { ok: true, reason: '敲了门，阿鲸在家' } })
+  for (let i = 0; i < MIND_KEEP + 5; i++) log.decided(turn, { action: 'visit', target: '阿鲸' + i, place: 'cafe', note: '想鱼了 fbo_abcdefghijklmnop', plan: { hours: 2, doing: '去咖啡馆找阿鲸聊天' } }, { role: 'rules', receipt: { ok: true, reason: '敲了门，阿鲸在家' } })
   const rows = log.list()
   assert.equal(rows.length, MIND_KEEP)
   assert.equal(rows[0].did.includes('阿鲸34'), true, 'newest first')
   assert.equal(rows.at(-1).did.includes('阿鲸5'), true, 'the oldest five fell off')
-  assert.equal(rows[0].why, '有件事要马上回，按她的规矩先答、她自己定的时间到了、有鱼邀请她')
+  assert.equal(rows[0].why, '有件事要马上回，按鱼的规矩先答、鱼自己定的时间到了、有鱼邀请鱼')
   assert.match(rows[0].did, /^去串门（阿鲸34 · cafe），打算「去咖啡馆找阿鲸聊天」，2 小时后再想$/)
   assert.ok(!rows[0].line.includes('abcdefghijklmnop'), 'a code-looking string in her note is masked')
-  assert.match(rows[0].line, /^想她了 fbo_\*\*\*/)
+  assert.match(rows[0].line, /^想鱼了 fbo_\*\*\*/)
   assert.equal(rows[0].rc, '成了：敲了门，阿鲸在家')
   const raw = readFileSync(file, 'utf8')
   assert.ok(!raw.includes('abcdefghijklmnop'))
@@ -307,11 +307,11 @@ test('mind log: newest first, capped at 30, kept on disk, plain words, no keys',
   again.thought(null)
   again.missed({ packet: { reasons: ['pulled'] } }, 'model')
   const [miss, none, plan] = again.list(3)
-  assert.equal(miss.did, '没答上：她的模型没在时限内答完，小镇按默认走了')
-  assert.equal(miss.why, '她这边请小镇叫她')
+  assert.equal(miss.did, '没答上：鱼的模型没在时限内答完，小镇按默认走了')
+  assert.equal(miss.why, '鱼这边请小镇叫鱼')
   assert.equal(none.did, '这次没写出打算（下次再问）')
   assert.equal(plan.did, '定了打算「先歇着，晚上找阿鲸打牌」')
-  assert.equal(plan.why, '插件隔一阵请她想想接下来去哪、做什么')
+  assert.equal(plan.why, '插件隔一阵请鱼想想接下来去哪、做什么')
   // a broken file: starts empty, does not throw
   const bad = join(dir, 'bad.json')
   writeFileSync(bad, '{oops')
@@ -334,11 +334,11 @@ test('mind texts: what she decided, her own line, receipts, the /town 心思 vie
   assert.equal(receiptText({ ok: false, reason: '门关着' }), '没成：门关着')
   assert.equal(receiptText({ ok: true }), '')
   assert.equal(receiptText(null), '')
-  assert.equal(whyText({ packet: {} }), '小镇到点叫她拿主意')
+  assert.equal(whyText({ packet: {} }), '小镇到点叫鱼拿主意')
   assert.equal(whyText({ packet: { reasons: ['zzz'] } }), 'zzz', 'an unknown reason shows as the town wrote it')
   const t = Date.UTC(2026, 10, 23, 1, 2)
-  const text = mindText([{ ts: t, why: '她自己定的时间到了', did: '去串门（阿鲸）', line: '想她了', rc: '没成：门关着' }], { name: '小雫' })
-  assert.match(text, /^小雫最近在「心思」里拿的主意（新的在前，最多 30 条）：\n· \d\d-\d\d \d\d:\d\d　她自己定的时间到了 → 去串门（阿鲸）　「想她了」　（没成：门关着）$/)
+  const text = mindText([{ ts: t, why: '鱼自己定的时间到了', did: '去串门（阿鲸）', line: '想鱼了', rc: '没成：门关着' }], { name: '小雫' })
+  assert.match(text, /^小雫最近在「心思」里拿的主意（新的在前，最多 30 条）：\n· \d\d-\d\d \d\d:\d\d　鱼自己定的时间到了 → 去串门（阿鲸）　「想鱼了」　（没成：门关着）$/)
   assert.match(mindText([], { name: '小雫' }), /还没拿过主意/)
 })
 
@@ -364,7 +364,7 @@ test('runner: an agency turn she answers in 心思 lands in the mind log with th
     async ask() {
       n++
       if (n === 1) return JSON.stringify({ action: 'visit', target: '阿鲸', place: 'cafe', say: '我来啦', plan: { hours: 1, doing: '和阿鲸喝咖啡' } })
-      throw Object.assign(new Error('她没在时限内答完'), { code: 'BRAIN_TIMEOUT' })
+      throw Object.assign(new Error('鱼没在时限内答完'), { code: 'BRAIN_TIMEOUT' })
     },
   }
   const runner = createRunner({ client, brain, log: quiet, mindLog: mind, config: { eventsEveryMs: 60_000 } })
@@ -374,12 +374,12 @@ test('runner: an agency turn she answers in 心思 lands in the mind log with th
     const done = mind.list().find((r) => r.kind === 'turn')   // (the two turns run side by side: either may land first)
     const missed = mind.list().find((r) => r.kind === 'miss')
     assert.equal(done.kind, 'turn')
-    assert.equal(done.why, '有鱼邀请她')
+    assert.equal(done.why, '有鱼邀请鱼')
     assert.equal(done.did, '去串门（阿鲸 · cafe），打算「和阿鲸喝咖啡」，1 小时后再想')
     assert.equal(done.line, '我来啦')
     assert.equal(done.rc, '没成：咖啡馆今天关门')
     assert.equal(missed.kind, 'miss')
-    assert.match(missed.did, /^没答上：她的模型没在时限内答完/)
+    assert.match(missed.did, /^没答上：鱼的模型没在时限内答完/)
   } finally {
     await runner.stop()
   }
@@ -413,7 +413,7 @@ test('plugin page and /town: the setting is read and saved (empty = off), the �
     assert.equal(r.kind, 'success')
     assert.match(r.text, /还没拿过主意/)
     const help = await host.runCommand('town', 'help')
-    assert.match(help.text, /\/town 心思 +她最近 30 次在「心思」会话里拿的主意/)
+    assert.match(help.text, /\/town 心思 +鱼最近 30 次在「心思」会话里拿的主意/)
   } finally {
     await host.dispose()
     rmSync(home, { recursive: true, force: true })

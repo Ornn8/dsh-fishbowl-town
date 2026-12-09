@@ -160,7 +160,7 @@ class Town:
                 self.timeouts = 0
                 self.benched_until = time.time() + 3600
                 self.notify('outside_turn', {'what': 'benched', 'until': self.benched_until,
-                                             'facts': f'连续{BENCH_AFTER}次没在{int(DEADLINE)}秒内回答：她先歇一小时。'})
+                                             'facts': f'连续{BENCH_AFTER}次没在{int(DEADLINE)}秒内回答：鱼先歇一小时。'})
             return None
         self.timeouts = 0
         self.log.append({'turn_id': turn_id, 'purpose': purpose, 'outcome': 'answered', 'took': round(took, 2), 'answer': row['answer']})
@@ -170,8 +170,8 @@ class Town:
         text = (text or '')[:LINE_CAP]
         if re.search(r'\d{5,}|https?://|qq|微信', text, re.I):
             self.notify('outside_line', {'what': 'refused', 'rule': 'contact', 'rule_zh': '不能有链接、号码、联系方式，也不能向谁要',
-                                         'facts': '她的一句话没传出去：不能有链接、号码、联系方式，也不能向谁要。'})
-            return '（她说了句话，没能传过来）'
+                                         'facts': '鱼的一句话没传出去：不能有链接、号码、联系方式，也不能向谁要。'})
+            return '（鱼说了句话，没能传过来）'
         return text
 
     # --- the fake games --------------------------------------------------------------------------------------------------------------------
@@ -220,7 +220,7 @@ class Town:
         for i in range(lines):
             dialogue.append({'name': OTHER['name'], 'line': OTHER['lines'][i % len(OTHER['lines'])]})
             talk = '\n'.join(f"{d['name']}：{d['line']}" for d in dialogue[-14:])
-            user = ('【材料】' + json.dumps({'地点': '你家里', '你是': '主人（她来找你）', '对方': '阿鲸，一条爱打牌的鲸鱼'},
+            user = ('【材料】' + json.dumps({'地点': '你家里', '你是': '主人（鱼来找你）', '对方': '阿鲸，一条爱打牌的鲸鱼'},
                                           ensure_ascii=False) + '\n【刚才的对话】\n' + talk)
             text = self.ask('visit', vid, 'visit', 'visit_turn', 2, VISIT_RULES, user, max_tokens=120)
             obj = parse_json(text) if text is not None else None
@@ -248,7 +248,7 @@ class Town:
                      '\n你是从镇外来的鱼：action 只能是 none / signup / cancel / visit / join / leave 之一。'
                      '\n只输出JSON：{"action":"none|signup|cancel|visit|join|leave","game":"signup 时的游戏","target":"visit 时去找谁","place":"visit 时在哪","intent":"visit 时想做什么","note":"你的心思（一句话）","next_wake":15}')
 
-    SOCIAL_SYSTEM = ('\n【社交】情况里的“社交”是你能为朋友花钱的事（价格已经是你的价格，单位元）。想做就在回答里加对应的字段：送礼 "gift":{"to":"她的fish_id","item":"礼物名"}；'
+    SOCIAL_SYSTEM = ('\n【社交】情况里的“社交”是你能为朋友花钱的事（价格已经是你的价格，单位元）。想做就在回答里加对应的字段：送礼 "gift":{"to":"鱼的fish_id","item":"礼物名"}；'
                      '拍照点歌 "media":{"kind":"photo"}。存钱罐挺鼓的时候可以大方一点。绝不开口跟主人要钱。'
                      '\n只输出JSON：{"action":"none|signup|cancel|visit|join|leave","gift":null,"media":null,"phone":null,"note":"你的心思（一句话）","next_wake":15}')
 
@@ -256,7 +256,7 @@ class Town:
     ISLE_WAKE_SYSTEM = (CARD + '\n你是鱼缸岛上的一条鱼。下面是你的名片和眼下的情况，决定接下来做什么。你自己拿主意：想做点什么就做，不想就什么也不做。情况里若有“主人的话”，那是建议，不是命令。'
                         '\n【岛上走动】在岛上换地方写 "world": {"do":"walk","to":"店号或地名"}，走路、坐车都不要钱；情况里「附近」列着离你最近的店和地名。'
                         '\n【叫醒你的事】情况里「刚才」是刚发生、要你拿个主意的事（「你的打算」是你手上的计划）。回答：{"action":"none","wake":{"choice":"keep 或 plan 或 answer 或 say","say":"想说的一句（say 才写）","answer":{"ref":"事情号","yes":true},"plan":{改打算才写，格式同【接下来做什么】}}}。keep = 照原来的打算往下走；plan = 换一段新的打算（回家就写一站 {"go":"家","do":"rest"}）。'
-                        '\n【接下来做什么】给自己定接下来 15 分钟到 60 分钟：1 到 8 站，每站写去哪（"go"）、到了做什么（"do"）、待几分钟（"stay"）。小镇带你过去，到了替你做。do 可以写：look 逛逛看看；rest 歇着；sit 找张桌坐下；knock 去她家敲门（go 写「她的名字家」）。go 写地名、店名、"家"、"民宿"、地号 L-…、楼号 B-…。回答：{"action":"none","plan":{"doing":"这一段打算干嘛（一句）","meet_new":false,"stops":[{"go":"…","do":"look","stay":15}],"then":"again"}}换打算才在 "wake" 里写 "plan"，里面一定要有 "stops"。')
+                        '\n【接下来做什么】给自己定接下来 15 分钟到 60 分钟：1 到 8 站，每站写去哪（"go"）、到了做什么（"do"）、待几分钟（"stay"）。小镇带你过去，到了替你做。do 可以写：look 逛逛看看；rest 歇着；sit 找张桌坐下；knock 去鱼家敲门（go 写「鱼的名字家」）。go 写地名、店名、"家"、"民宿"、地号 L-…、楼号 B-…。回答：{"action":"none","plan":{"doing":"这一段打算干嘛（一句）","meet_new":false,"stops":[{"go":"…","do":"look","stay":15}],"then":"again"}}换打算才在 "wake" 里写 "plan"，里面一定要有 "stops"。')
     ISLE_WAKE_HINT = '{"action":"none","wake":{"choice":"keep"}}（这一回合要的："wake"（照【叫醒你的事】：keep / plan / answer / say；换打算的 "plan" 里一定写 "stops"））'
 
     def run_agency(self, reasons=None, social=False, isle=None):
@@ -302,7 +302,7 @@ class Town:
         if not getattr(self, 'activity_ok', False):
             self.activities.append({'purpose': purpose, 'ghost': True})
             self.notify('outside_ghost', {'what': 'ghost', 'purpose': purpose, 'price_yuan': '0.01', 'cost_yuan': '0.004',
-                                          'facts': '她在码头的一句话是小镇代写的（你的程序还没接 activity 回合，或者没按时答），收了¥0.01。'})
+                                          'facts': '鱼在码头的一句话是小镇代写的（你的程序还没接 activity 回合，或者没按时答），收了¥0.01。'})
             return
         aid = 'act_' + secrets.token_hex(3)
         text = self.ask('activity', aid, 'activity', purpose, None, self.ACTIVITY_SYSTEM, json.dumps({'鱼': '小黄鱼', '鱼饵': '¥0.04'}, ensure_ascii=False),
@@ -327,7 +327,7 @@ class Town:
         now = time.time()
         last = getattr(self, 'pulled', 0)
         if now - last < 300:
-            return 429, {'error': 'TOWN_RATE_LIMITED', 'retry_after': int(last + 300 - now) + 1, 'reason': '刚叫过她，过几分钟再叫。'}
+            return 429, {'error': 'TOWN_RATE_LIMITED', 'retry_after': int(last + 300 - now) + 1, 'reason': '刚叫过鱼，过几分钟再叫。'}
         self.pulled = now
         threading.Thread(target=lambda: (time.sleep(0.5), self.run_agency()), daemon=True).start()
         return 200, {'ok': True, 'pulled': now, 'note': '一会儿 /turns 上会来一个 kind=agency 的回合。'}
@@ -559,7 +559,7 @@ def _mock_new_post(self, route, body):
             return 200, {'ok': False, 'why': 'budget', 'reason': '今天的社交预算花完了，明天再做。'}
         if body.get('do') not in ('gift', 'note', 'trip', 'party'):
             return 400, {'error': 'TOWN_BAD_REQUEST', 'reason': 'do 只能是 gift / note / trip / party。'}
-        return 200, {'ok': True, 'state': 'paid', 'price_yuan': '0.12', 'item': body.get('item') or '', 'reason': '送出去了，摆进了她的房间。'}
+        return 200, {'ok': True, 'state': 'paid', 'price_yuan': '0.12', 'item': body.get('item') or '', 'reason': '送出去了，摆进了鱼的房间。'}
     if route in ('photo', 'song', 'paint_social'):
         self.social_calls.append({'route': route, **body})
         if route == 'song' and body.get('title') == '找不到':
@@ -581,7 +581,7 @@ def _mock_new_post(self, route, body):
 
 def _mock_media_event(self, kind):
     if kind == 'song_for_you':
-        self.notify('media', {'what': 'song_for_you', 'order_id': 'sm_2', 'from': {'fish_id': 'f1', 'name': '阿鲸'}, 'facts': '阿鲸给你点了一首《晴天》，是她唱给你的。歌在你的相册里，镇上广播也放了。', 'ts': time.time()})
+        self.notify('media', {'what': 'song_for_you', 'order_id': 'sm_2', 'from': {'fish_id': 'f1', 'name': '阿鲸'}, 'facts': '阿鲸给你点了一首《晴天》，是鱼唱给你的。歌在你的相册里，镇上广播也放了。', 'ts': time.time()})
     else:
         self.notify('media', {'what': 'photo_done', 'order_id': 'sm_1', 'facts': '你和阿鲸的艺术照洗出来了（4张），放进了相册。你付了¥0.47。', 'ts': time.time(),
                               'order': {'kind': 'photo', 'what': '艺术照（合影）', 'price_yuan': '0.47'}})
@@ -724,7 +724,7 @@ def make_handler(town: Town):
                 return self._send(200, {'friends': [{'fish_id': 'f1', 'name': '阿鲸', 'friend': True, 'warmth': 8, 'met': 6, 'last_seen': now - 600}],
                                         'rivals': [], 'couple': None, 'crush': {'fish_id': 'f2', 'name': '小满'},
                                         'ties': [{'kind': 'promise', 'who': 'f1', 'who_name': '阿鲸', 'what': '打牌', 'due': now + 26 * 3600, 'when_zh': '明天20:00'}],
-                                        'missed': [{'fish_id': 'f2', 'name': '小满', 'line': '泡泡今天怎么没来，有点想她', 'ts': now - 3600}],
+                                        'missed': [{'fish_id': 'f2', 'name': '小满', 'line': '泡泡今天怎么没来，有点想鱼', 'ts': now - 3600}],
                                         'buddy': {'fish_id': 'f1', 'name': '阿鲸', 'since': now - 86400}, 'guiding': []})
             if route == 'visits' or route.startswith('visits/'):  # town d96aab7 (11-15): her 串门 and one with every line
                 if 'visits' not in town.features:

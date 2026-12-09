@@ -150,14 +150,14 @@ test('receipts: the town\'s refusal is said with its reason; its old 「什么�
   j.decision({ action: 'none', wake: { choice: 'plan', plan: { stops: [{ go: 'B-0348', do: 'look' }] } } }, { wish: { ts: state.ownerWish.ts, verdict: 'done' }, receipt: { ok: true, reason: '计划一站也没收下：B-0348 去不了' } })
   assert.match(describeDecision(j.decisionsSince(0)[0]), /小镇回：计划一站也没收下：B-0348 去不了/)
   j.wish('去 B-0348', { own: true })
-  j.decision({ action: 'none', wake: { choice: 'plan', plan: { stops: [{ go: 'B-0348', do: 'look' }] } } }, { wish: { ts: state.ownerWish.ts, verdict: 'done' }, receipt: { ok: true, reason: '她这次什么也没做（none）。' } })
+  j.decision({ action: 'none', wake: { choice: 'plan', plan: { stops: [{ go: 'B-0348', do: 'look' }] } } }, { wish: { ts: state.ownerWish.ts, verdict: 'done' }, receipt: { ok: true, reason: '鱼这次什么也没做（none）。' } })
   assert.doesNotMatch(describeDecision(j.decisionsSince(0)[0]), /小镇回/)
 })
 
 test('mind log: 「成了」 only when the town really said so; a round that did nothing for a wish is 「没办」', () => {
   const walk = { action: 'none', wake: { choice: 'plan', plan: { stops: [{ go: 'B-0348', do: 'rest' }] } } }
-  assert.equal(receiptText({ ok: true, reason: '她这次什么也没做（none）。' }, { a: walk }), '岛上 1 站交上去了，人到没到看「你现在」')
-  assert.equal(receiptText({ ok: true, reason: '她这次什么也没做（none）。' }, { a: { action: 'none' } }), '没办：这一回合什么也没做')
+  assert.equal(receiptText({ ok: true, reason: '鱼这次什么也没做（none）。' }, { a: walk }), '岛上 1 站交上去了，人到没到看「你现在」')
+  assert.equal(receiptText({ ok: true, reason: '鱼这次什么也没做（none）。' }, { a: { action: 'none' } }), '没办：这一回合什么也没做')
   assert.equal(receiptText({ ok: true, reason: '计划一站也没收下：楼号不对' }, { a: walk }), '没办：计划一站也没收下：楼号不对')
   assert.equal(receiptText({ ok: true, reason: '新计划交给岛上了，从现在开始：等夜夜。' }, { a: walk }), '成了：新计划交给岛上了，从现在开始：等夜夜。')
   assert.equal(receiptText({ ok: false, reason: '门关着' }), '没成：门关着')
@@ -165,8 +165,8 @@ test('mind log: 「成了」 only when the town really said so; a round that did
   assert.equal(receiptText(null), '')
   assert.equal(receiptText({ ok: true, reason: 'x' }, { verdict: 'blocked', why: '这一回合没写要去哪' }), '没办：这一回合没写要去哪')
   const m = createMindLog({})
-  m.decided(wakeTurn('t'), walk, { role: 'pull', receipt: { ok: true, reason: '她这次什么也没做（none）。' }, grounded: { changed: true, dest: 'B-0348', was: '家' } })
-  assert.match(m.list()[0].rc, /交上去了.*打算里的B-0348她没写进去，插件替她填上了/)
+  m.decided(wakeTurn('t'), walk, { role: 'pull', receipt: { ok: true, reason: '鱼这次什么也没做（none）。' }, grounded: { changed: true, dest: 'B-0348', was: '家' } })
+  assert.match(m.list()[0].rc, /交上去了.*打算里的B-0348鱼没写进去，插件替鱼填上了/)
 })
 
 // ---- the whole turn, through the runner ----
@@ -175,7 +175,7 @@ function runOnce(turn, reply, { wish, role = 'pull', own = false } = {}) {
   let polled = 0
   const client = {
     async turns(_wait, signal) { polled++; if (polled === 1) return { turns: [turn] }; await sleep(100); if (signal?.aborted) throw Object.assign(new Error('aborted'), { code: 'ABORTED' }); return { turns: [] } },
-    async answer(id, body) { posted.push([id, JSON.parse(body)]); return { ok: true, receipt: { ok: true, reason: '她这次什么也没做（none）。' } } },
+    async answer(id, body) { posted.push([id, JSON.parse(body)]); return { ok: true, receipt: { ok: true, reason: '鱼这次什么也没做（none）。' } } },
     async events() { return { next: 1, items: [] } },
     async isleStatic() { return { version: 'v1', blocks: {} } },
   }
@@ -213,7 +213,7 @@ test('runner: a wish and a round with no stop at all (just none) is 「没办」
   try { for (let i = 0; i < 80 && !w.posted.length; i++) await sleep(25); await sleep(50) } finally { await w.runner.stop() }
   const e = w.journal.decisionsSince(0)[0]
   assert.equal(e.wishBlocked, true)
-  assert.match(wishReceipt(e), /没办成：这一回合她没写要去哪（先歇着）/)
+  assert.match(wishReceipt(e), /没办成：这一回合鱼没写要去哪（先歇着）/)
   assert.equal(w.journal.wishState().st, 'blocked', 'her plan is kept, not dropped')
   assert.match(w.mind.list()[0].rc, /^没办：/)
   const r = runOnce(wakeTurn('ot_3'), JSON.stringify({ action: 'none', note: '办不了：楼关着', wish: 'blocked' }), { wish: WISH })

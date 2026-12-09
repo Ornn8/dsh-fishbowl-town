@@ -91,20 +91,20 @@ test('meet_ask wakes her even while she rests; a message alone (reason phone) is
 
 // ---------------------------------------------------------------------------------------------------------------- events, diary, journal
 test('new events become plain lines; the diary (which goes to the owner chat) never carries money', () => {
-  assert.match(describeEvent({ kind: 'outside_receipt', data: { ok: false, code: 'PLACE_SHORT', reason: '余额不够这一次。' } }), /回执|小镇替她办的事：没成｜余额不够这一次。（PLACE_SHORT）/)
+  assert.match(describeEvent({ kind: 'outside_receipt', data: { ok: false, code: 'PLACE_SHORT', reason: '余额不够这一次。' } }), /回执|小镇替鱼办的事：没成｜余额不够这一次。（PLACE_SHORT）/)
   assert.match(describeEvent({ kind: 'outside_receipt', data: { ok: true, reason: '在电玩城玩了投篮机1次；花了 ¥0.02。' } }), /成了｜在电玩城/)
   assert.match(describeEvent({ kind: 'social', data: { what: 'refused', why: 'budget', reason: '今天的社交预算花完了。' } }), /这次没花｜今天的社交预算花完了/)
   assert.match(describeEvent({ kind: 'phone', data: { from: { name: '阿鲸' }, text: '晚上来码头吗', meet: { place: 'pier' } } }), /阿鲸给你发了消息：晚上来码头吗（还约了见面）/)
 
   assert.equal(noMoney('你和阿鲸的艺术照洗出来了（4张），放进了相册。你付了¥0.47。'), '你和阿鲸的艺术照洗出来了（4张），放进了相册。')
   assert.equal(noMoney('点歌没做成，钱全额退回了。'), '')
-  assert.equal(noMoney('今天社交预算还剩 ¥0.38；她送了一束花。'), '她送了一束花。')
+  assert.equal(noMoney('今天社交预算还剩 ¥0.38；鱼送了一束花。'), '鱼送了一束花。')
 
   const photo = diaryEntry({ kind: 'media', data: { what: 'photo_done', facts: '你和阿鲸的艺术照洗出来了（4张），放进了相册。你付了¥0.47。' } }, { herName: '小圆子' })
   assert.equal(photo.text, `${SELF}和阿鲸的艺术照洗出来了（4张），放进了相册。`)
   assert.doesNotMatch(JSON.stringify(photo), /¥|付了/)
-  const song = diaryEntry({ kind: 'media', data: { what: 'song_for_you', from: { name: '阿鲸' }, facts: '阿鲸给你点了一首《晴天》，是她唱给你的。歌在你的相册里。' } })
-  assert.equal(song.notable, '有鱼给她点了一首歌')
+  const song = diaryEntry({ kind: 'media', data: { what: 'song_for_you', from: { name: '阿鲸' }, facts: '阿鲸给你点了一首《晴天》，是鱼唱给你的。歌在你的相册里。' } })
+  assert.equal(song.notable, '有鱼给鱼点了一首歌')
   assert.deepEqual(song.people, [], 'a song is not a meeting: nobody joins the 见了 list')
   assert.equal(diaryEntry({ kind: 'social', data: { what: 'refused', reason: '今天的社交预算花完了' } }), null, 'a refused spend is her own business, not the owner-chat note')
   const gift = diaryEntry({ kind: 'social', data: { facts: '你送了阿鲸一束小花（生日）。花了¥0.12，今天预算还剩¥0.38。' } })
@@ -155,7 +155,7 @@ test('town client: the error keeps the town body (receipts ride on 4xx) and the 
 // ---------------------------------------------------------------------------------------------------------------- receipts
 // 0.9.17：老镇的自助工具（码头、电玩城、开桌、串门）和它们的回执删了（self-serve.js）；小镇的回错照旧说成人话
 test('town receipt codes become plain words', () => {
-  assert.match(failText(new TownError('TOWN_OWNER_PAUSED', 409, '主人把她暂停了')), /主人把你暂停了/)
+  assert.match(failText(new TownError('TOWN_OWNER_PAUSED', 409, '主人把鱼暂停了')), /主人把你暂停了/)
   assert.match(failText(new TownError('TOWN_DAY_CAP', 409)), /每日花费上限/)
   assert.match(failText(new TownError('ARCADE_BAD_MACHINE', 400, '电玩城没有这台机器')), /没有这台机器（ARCADE_BAD_MACHINE）/)
 })
@@ -246,10 +246,10 @@ test('the owner-facing texts read plainly and show money only where the owner lo
   assert.match(rec, /成了｜玩了投篮机；花了 ¥0\.02。｜花了 ¥0\.02｜余额 ¥4\.98/)
   const week = renderWeek({ name: '小圆子', spent: { total_yuan: '0.56', by_kind: [{ name: '请客', yuan: '0.16' }, { name: '模型调用', yuan: '0.40' }] }, treats: [{ at: 1794000000, mine: true, to: { name: '阿鲸' }, item: '热可可两杯', where: 'cafe' }], gifts_in: [{ from: { name: '阿鲸' }, item: '贝壳风铃', occasion: '生日', words: '生日快乐' }], gifts_out: [], paper: { notes: [{ kind: '祝福', to: { name: '阿鲸' }, text: '生日快乐', printed: true }], for_her: [], times: 1 }, trips: [], parties: [], album: [{}] })
   assert.match(week, /一共花了 ¥0\.56（请客 ¥0\.16、模型调用 ¥0\.40）/)
-  assert.match(week, /她请阿鲸：热可可两杯（cafe）/)
+  assert.match(week, /鱼请阿鲸：热可可两杯（cafe）/)
   assert.match(week, /阿鲸 送的 贝壳风铃（生日）「生日快乐」/)
-  assert.match(week, /她上了 1 次日报/)
-  assert.match(renderWeek({ name: '小圆子', spent: { total_yuan: '0', by_kind: [] }, treats: [], gifts_in: [], gifts_out: [], paper: { notes: [], times: 0 }, trips: [], parties: [] }), /这一周她还没为朋友做什么/)
+  assert.match(week, /鱼上了 1 次日报/)
+  assert.match(renderWeek({ name: '小圆子', spent: { total_yuan: '0', by_kind: [] }, treats: [], gifts_in: [], gifts_out: [], paper: { notes: [], times: 0 }, trips: [], parties: [] }), /这一周鱼还没为朋友做什么/)
   assert.match(renderRoom({ count: 1, gifts: [{ item: '贝壳风铃', from: { name: '阿鲸' }, occasion: '生日', words: '生日快乐', at: 1794000000 }] }), /贝壳风铃：阿鲸 送的，生日，「生日快乐」/)
   assert.match(renderRoom({ gifts: [] }, { name: '小圆子' }), /小圆子 的房间里还没有礼物/)
   const album = renderAlbum({ items: [{ item_id: 'al_00000000000000a1', kind: 'photo', what: '普通照（合影）', with: [{ name: '阿鲸' }], price_yuan: '0.25', paid_by: { name: '小圆子' } }, { item_id: 'al_00000000000000a2', kind: 'song', what: '歌《晴天》', price_yuan: '0.50', paid_by: { name: '小圆子' } }], making: [{ what: '艺术照' }], given_back: [{ what: '歌《找不到》', reason: '没找到这首歌' }] }, { files: new Map([['al_00000000000000a1', 'C:\\x\\a1.webp']]) })
@@ -257,10 +257,10 @@ test('the owner-facing texts read plainly and show money only where the owner lo
   assert.match(album, /\[歌\] 歌《晴天》/)
   assert.match(album, /正在做：艺术照/)
   assert.match(album, /没做成（钱退了）：歌《找不到》，没找到这首歌/)
-  assert.match(album, /插件页「鱼缸小镇」→「她的相册」里能看、能听/)
+  assert.match(album, /插件页「鱼缸小镇」→「鱼的相册」里能看、能听/)
   assert.match(renderAlbum({ items: [], making: [], given_back: [] }, { name: '小圆子' }), /相册还是空的/)
   const phone = renderPhone({ threads: [{ with: [{ name: '阿鲸' }], unread: 1, messages: [{ name: '阿鲸', text: '晚上来码头吗？' }, { name: '小圆子', text: '好呀' }] }], meets: [{ state: 'accepted', when_zh: '今天 20:00', place_name: '码头', with: '阿鲸', what: '看日落' }], not_sent: [{ text: '借我点钱', reason: '消息里不能提钱' }], limits: { day_left: 19, day: 20, per_look: 2, unanswered: 3 } })
-  assert.match(phone, /和阿鲸（1 条她还没看）：\n {2}阿鲸：晚上来码头吗？/)
+  assert.match(phone, /和阿鲸（1 条鱼还没看）：\n {2}阿鲸：晚上来码头吗？/)
   assert.match(phone, /约见面：今天 20:00 在码头，和阿鲸（看日落）（说定了）/)
   assert.match(phone, /没发出去：「借我点钱」（消息里不能提钱）/)
   assert.match(phone, /今天还能发 19 条/)
@@ -279,7 +279,7 @@ test('「为朋友做点什么」: asks the town only when her model calls it; r
     const client = {
       bonds: async () => ({ friends: [{ fish_id: 'f_whale', name: '阿鲸' }, { fish_id: 'f_man', name: '小满' }, { fish_id: 'f_ju', name: '小橘' }] }),
       lobby: async () => ({ fish: [] }),
-      socialDo: async (b) => { sent.push(['social', b]); return b.item === 'broke' || b.text === 'broke' ? { ok: false, why: 'budget', reason: '今天的社交预算花完了。' } : { ok: true, state: 'paid', price_yuan: '0.12', reason: '送出去了，摆进了她的房间。' } },
+      socialDo: async (b) => { sent.push(['social', b]); return b.item === 'broke' || b.text === 'broke' ? { ok: false, why: 'budget', reason: '今天的社交预算花完了。' } : { ok: true, state: 'paid', price_yuan: '0.12', reason: '送出去了，摆进了鱼的房间。' } },
       photo: async (b) => { sent.push(['photo', b]); return { order_id: 'sm_1', state: 'making', price_yuan: '0.25' } },
       song: async (b) => { sent.push(['song', b]); return { order_id: 'sm_2', state: 'finding' } },
       paintSocial: async (b) => { sent.push(['paint', b]); return { order_id: 'sm_3', state: 'making' } },

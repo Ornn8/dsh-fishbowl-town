@@ -198,7 +198,7 @@ test('too long the first time: she is asked to cut it down once, the shorter one
 })
 
 test('her model ran out of time or failed: the plugin tells the town skip at once (the town does not wait 2 minutes)', async () => {
-  for (const error of [Object.assign(new Error('她没在时限内答完'), { code: 'BRAIN_TIMEOUT' }), new Error('provider 500')]) {
+  for (const error of [Object.assign(new Error('鱼没在时限内答完'), { code: 'BRAIN_TIMEOUT' }), new Error('provider 500')]) {
     const w = runWorld({ ask: () => { throw error } })
     await settle(w)
     assert.equal(w.asks.length, 1)

@@ -64,7 +64,7 @@ test('整个插件：jingyu 回合在主聊天的副本里答；一天几次告�
   const asked = []
   const host = createFakeHost({ latencyMs: 5, model: async ({ sessionId, history }) => { asked.push({ sessionId, history: history.map((m) => m.text) }); return '好的\n{"jy":[{"do":"like","post":"m1"}],"phone":[{"to":"f_whale","text":"好呀，码头见"}]}' } })
   t.after(() => host.dispose()) // 断言失败也要把插件停掉，不然它一直在连已经关了的假小镇，整套 node --test 跟着挂住
-  const chat = await host.ownerChat('和她的主聊天')
+  const chat = await host.ownerChat('和鱼的主聊天')
   host.seed(chat.sid, [{ role: 'user', text: '今天好累' }, { role: 'assistant', text: '早点休息' }])
   writeFileSync(join(dir, 'settings.json'), JSON.stringify({ fish: [{ id: '1', code: CODE, base: api, chatSid: chat.sid }] }))
   writeFileSync(join(dir, 'state.json'), JSON.stringify({ herName: '小雫', herFishId: 'f_xue', codeTag: createHash('sha256').update(CODE).digest('hex').slice(0, 12) }))

@@ -26,9 +26,9 @@ test('the island\'s own sentences: rent = 0.1% of the paid price (0.9.15: halved
   }
 })
 
-test('no old wording left: 「每天交一点地租」, 「一点物业」, 「退她七成」, the field rule 「也一样」, 「赚到的鲸币」, residents 「都住奶蛙公寓」, interiors 「这一版还做不了」', () => {
+test('no old wording left: 「每天交一点地租」, 「一点物业」, 「退鱼七成」, the field rule 「也一样」, 「赚到的鲸币」, residents 「都住奶蛙公寓」, interiors 「这一版还做不了」', () => {
   for (const [where, text] of Object.entries(SAID)) {
-    for (const old of ['每天交一点地租', '交一点地租', '一点物业', '退她七成', '田 7 天没种东西也一样', '赚到的鲸币', '都住奶蛙公寓', '现成的楼本来就有', '这一版还做不了']) {
+    for (const old of ['每天交一点地租', '交一点地租', '一点物业', '退鱼七成', '田 7 天没种东西也一样', '赚到的鲸币', '都住奶蛙公寓', '现成的楼本来就有', '这一版还做不了']) {
       assert.ok(!text.includes(old), `${where} still says 「${old}」`)
     }
   }
@@ -37,11 +37,11 @@ test('no old wording left: 「每天交一点地租」, 「一点物业」, 「�
 test('idle land as the island runs it (idle.py): fee at 7 days, taken back at 14, she gets 70% of the sale; fields at 7; contracted buildings at 14 go to auction, 70% too', () => {
   const g = guideText()
   // 小镇 11-24「什么算在用」（店主「按你的倾向改」）：在做的事算在用；承包的楼空满 14 天收回挂拍，卖出给七成（不再是「承包费不退」）
-  assert.match(g, /空地 7 天没楼、没在盖（和主人做着草稿、报价交上去 7 天内都算）、也没开店，地租翻倍（多的那份记成闲置费）；14 天镇上收回拿去拍卖，卖出后她得成交价的七成/)
+  assert.match(g, /空地 7 天没楼、没在盖（和主人做着草稿、报价交上去 7 天内都算）、也没开店，地租翻倍（多的那份记成闲置费）；14 天镇上收回拿去拍卖，卖出后鱼得成交价的七成/)
   assert.match(g, /田 7 天没种着东西（熟了不收也算）就收回拍卖/)
   assert.match(g, /承包的楼空着 14 天（没开东西、没住、没整栋租出去，也没在做室内、重盖）也收回拿去拍卖，卖出后一样得七成/)
   assert.ok(!g.includes('承包费不退'))
-  assert.ok(README.includes('卖出后她得成交价的七成'))
+  assert.ok(README.includes('卖出后鱼得成交价的七成'))
 })
 
 test('heavy models: the free allowance and the extra price and daily upkeep for faces and file size are stated; quotes are not cut', () => {
@@ -57,7 +57,7 @@ test('shops need an inside: one plain line in the act pointer (still <= 120), th
   assert.ok(GUIDE_POINTER.includes('开店前楼里要有室内'))
   assert.ok([...GUIDE_POINTER].length <= 120, `pointer is ${[...GUIDE_POINTER].length} chars`)
   assert.match(guideText(), /新开的店（游戏、场子、工作站也一样）楼里要先有室内/)
-  assert.match(guideText(), /室内也是你和她一起做（见「在岛上盖楼」）/)
+  assert.match(guideText(), /室内也是你和鱼一起做（见「在岛上盖楼」）/)
   for (const text of [BUILD_STEP, README]) assert.match(text, /开店、开游戏要楼里有室内：也是你们一起做，一层一份/)
   assert.match(README, /\*\*楼里的室内（0\.9\.12）\*\*/)
   assert.match(README, /你说「交吧」才交、说「就这样」才扣鲸币（怎么做见上面「楼里的室内」）/)
@@ -68,7 +68,7 @@ test('shops need an inside: one plain line in the act pointer (still <= 120), th
 })
 
 test('探店, the 镇民 topic, and island money is 鲸币 with no push to spend in what she reads', () => {
-  assert.match(guideText(), /探店（门面、屋里、东西）：写不写随她，写了你在岛的页面「我的鱼」里看得到，每项能打 1–5 星/)
+  assert.match(guideText(), /探店（门面、屋里、东西）：写不写随鱼，写了你在岛的页面「我的鱼」里看得到，每项能打 1–5 星/)
   assert.ok(LOOK_TOPICS.includes('镇民'))
   assert.equal(readOf({ topic: '镇民' }).topic, '镇民', 'not turned into 「我的」')
   assert.match(look.description, /镇民（四层镇民各要什么、住哪）/)

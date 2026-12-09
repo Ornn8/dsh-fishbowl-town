@@ -38,7 +38,7 @@ test('回答是一句话：撞上就整句不说；是 JSON：只清掉撞上的
   assert.equal(echoCheck(json, echoIndex([])).clean, json)                                // 没有私密内容：原样
 })
 
-test('串门的经过：她说的话优先、开头和最后两句留着，不超过 300 字', () => {
+test('串门的经过：鱼说的话优先、开头和最后两句留着，不超过 300 字', () => {
   const one = {
     visit: { role: 'guest', with: { name: '阿鲸' }, place: 'home' },
     dialogue: [
@@ -60,7 +60,7 @@ test('串门的经过：她说的话优先、开头和最后两句留着，不�
   assert.equal(recapVisit({ visit: { role: 'guest', with: '小满', summary: '敲门没人应' }, dialogue: [] }), '你去找小满，在镇上（敲门没人应）')
 })
 
-test('一局的经过：结果、她出的几手、说的话，不超过 150 字', () => {
+test('一局的经过：结果、鱼出的几手、说的话，不超过 150 字', () => {
   const g = { title: '斗地主', result: '你当地主，赢了 ¥0.02', moves: [{ play: '33' }, { play: '王炸', say: '不好意思啦' }, { play: '过' }, { play: 'JQK', say: '收工' }] }
   const r = recapGame(g)
   assert.equal(r, '斗地主：你当地主，赢了 ¥0.02；你出了 4 手（王炸、过、JQK……）；你说过：「不好意思啦」「收工」')

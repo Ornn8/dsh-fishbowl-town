@@ -23,8 +23,8 @@ test('owner commands: /town tables says the old town has no tables now; play | c
     assert.equal(r.kind, 'success', c)
     assert.equal(r.text, OWNER_DECIDES, c)
   }
-  assert.match(OWNER_DECIDES, /由她自己定.*聊天里跟她说/)
-  assert.match((await runTownCommand('', { status })).text, /由她自己定/)
+  assert.match(OWNER_DECIDES, /由鱼自己定.*聊天里跟鱼说/)
+  assert.match((await runTownCommand('', { status })).text, /由鱼自己定/)
   assert.doesNotMatch(COMMAND_HELP, /\/town tables|老镇/)
   assert.deepEqual(calls, []) // 一样都没替她办，也没去问小镇
 })
@@ -59,11 +59,11 @@ test('0.3.3 /town history: her last things in the owner voice, failures too', as
   assert.equal(lines.length, 4)
   assert.match(lines[0], /主人说：「去打一局」/)
   assert.match(lines[1], /想去串门，没成/)
-  assert.match(lines[2], /主人让她开了一桌狼人杀/)
+  assert.match(lines[2], /主人让鱼开了一桌狼人杀/)
   assert.match(lines[3], /在小镇定了：什么都不做，歇着——「有点困」，说：「先歇着」；打算 180 分钟后再看看/)
   const res = await runTownCommand('history', { status: async () => '', history: async () => lines.join('\n') })
   assert.equal(res.kind, 'success')
-  assert.match(res.text, /主人让她开了一桌狼人杀/)
+  assert.match(res.text, /主人让鱼开了一桌狼人杀/)
   assert.match((await runTownCommand('help', { status: async () => '' })).text, /\/town history/)
 })
 

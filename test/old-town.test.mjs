@@ -78,8 +78,8 @@ test('status lines use the town\'s isle field', () => {
   assert.equal(O.nowWithIsle({ now_line: '在家歇着，没在镇上哪个地方', isle: { open: true, here: true } }), '在鱼缸岛上')
   assert.equal(O.nowWithIsle({ now_line: '在桌游馆打麻将，正在打', isle: { open: true, here: true } }), '在桌游馆打麻将，正在打')
   assert.equal(O.nowWithIsle({ now_line: '在家歇着，没在镇上哪个地方', isle: { open: true, here: null } }), '在家歇着，没在镇上哪个地方')
-  assert.equal(O.isleStatusLine({ isle: { open: true, here: true } }), '鱼缸岛：她在岛上')
-  assert.match(O.isleStatusLine({ isle: { open: false, here: false } }), /没对她开放$/)
+  assert.equal(O.isleStatusLine({ isle: { open: true, here: true } }), '鱼缸岛：鱼在岛上')
+  assert.match(O.isleStatusLine({ isle: { open: false, here: false } }), /没对鱼开放$/)
   assert.equal(O.isleStatusLine({}), '')
   assert.equal(O.isleStatusLine(null), '')
 })
@@ -94,7 +94,7 @@ test('closed text before and after the close; the owner commands never move her'
   assert.match(her, /鱼缸岛/)
   assert.match(her, /去小镇/)
   assert.doesNotMatch(owner, /你不能/)
-  assert.match(owner, /由她自己定.*跟她说/)
+  assert.match(owner, /由鱼自己定.*跟鱼说/)
   assert.equal(O.isClosed(new TownError('TOWN_NOT_FOUND', 404)), false) // 「没有这个」不是关门
   assert.equal(O.isClosed(new TownError('TOWN_OFF', 503)), false) // 503 = 重启中
   // 0.9.17：老镇的「看看小镇」「去串门」和 /town tables 删了（self-serve.js），这里只剩命令不替她去
@@ -102,13 +102,13 @@ test('closed text before and after the close; the owner commands never move her'
 })
 
 test('help text no longer says the owner moves her', async () => {
-  assert.doesNotMatch(COMMAND_HELP, /\/town (play|visit|go|cancel)\b|替她去|替她坐进/)
-  assert.match(COMMAND_HELP, /由她自己定，命令不替她挪地方/)
+  assert.doesNotMatch(COMMAND_HELP, /\/town (play|visit|go|cancel)\b|替鱼去|替鱼坐进/)
+  assert.match(COMMAND_HELP, /由鱼自己定，命令不替鱼挪地方/)
   const g = guideText()
   assert.doesNotMatch(g, /¥0\.10|花的是饭票|\/town tables/)
-  assert.match(g, /你不能替她挪地方/)
+  assert.match(g, /你不能替鱼挪地方/)
   assert.match(g, /老镇（鱼缸小镇）不再开了，大家都在鱼缸岛上/) // 0.9.19：老镇已经关了，不再写日子
-  assert.doesNotMatch(g, /11 月 28 日|不再叫她、不再让她选/)
+  assert.doesNotMatch(g, /11 月 28 日|不再叫鱼、不再让鱼选/)
   assert.doesNotMatch(g, /座位费/)
 })
 

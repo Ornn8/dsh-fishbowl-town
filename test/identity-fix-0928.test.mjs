@@ -21,7 +21,7 @@ const tmpRoot = () => {
 test('0.9.28: zero split-identity wording in lib/*.js user/model strings', () => {
   const dir = join(process.cwd(), 'lib')
   const files = readdirSync(dir).filter((f) => f.endsWith('.js'))
-  const banned = [/没有你性格和记忆的分身/, /你当时不在场/, /插件另开的小镇会话替你做的/, /小镇那边替你定/, /这是小镇会话刚替你定的/, /替主会话里的她出面/, /她在主会话给你留的守则/]
+  const banned = [/没有你性格和记忆的分身/, /你当时不在场/, /插件另开的小镇会话替你做的/, /小镇那边替你定/, /这是小镇会话刚替你定的/, /替主会话里的鱼出面/, /鱼在主会话给你留的守则/]
   for (const f of files) {
     const code = readFileSync(join(dir, f), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')

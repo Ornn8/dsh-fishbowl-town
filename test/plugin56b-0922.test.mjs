@@ -70,11 +70,11 @@ test('#7: decided is logged quietly with how it was decided and the facts', () =
   const item = (source, what, facts) => ({ id: 9, kind: 'decided', ts: 1, data: { source, what, facts, ref: 'g_1', hour: 10 } })
   assert.equal(isQuiet(item('auto', '饭票换鲸币', 'x')), true)
   assert.equal(describeEvent(item('auto', '饭票换鲸币', '鲸币不够，小镇从饭票替你换了 13 鲸币：每枚 ¥0.0045，扣饭票 ¥0.0585')),
-    '· 小镇替她定的事（小镇自动办的·饭票换鲸币）：鲸币不够，小镇从饭票替你换了 13 鲸币：每枚 ¥0.0045，扣饭票 ¥0.0585')
+    '· 小镇替鱼定的事（小镇自动办的·饭票换鲸币）：鲸币不够，小镇从饭票替你换了 13 鲸币：每枚 ¥0.0045，扣饭票 ¥0.0585')
   assert.equal(describeEvent(item('default', '牌桌一步', '25 秒内没答，小镇按默认替你走了一步（斗地主）')),
-    '· 小镇替她定的事（按默认·牌桌一步）：25 秒内没答，小镇按默认替你走了一步（斗地主）')
-  assert.match(describeEvent(item('plan', '计划里的一站', '照你计划里写的，小镇在小镇饭馆替你买了「一碗热汤面」')), /（照她的计划·计划里的一站）/)
-  assert.match(describeEvent(item('nope', '', '')), /^· 小镇替她定的事（小镇定的）$/)
+    '· 小镇替鱼定的事（按默认·牌桌一步）：25 秒内没答，小镇按默认替你走了一步（斗地主）')
+  assert.match(describeEvent(item('plan', '计划里的一站', '照你计划里写的，小镇在小镇饭馆替你买了「一碗热汤面」')), /（照鱼的计划·计划里的一站）/)
+  assert.match(describeEvent(item('nope', '', '')), /^· 小镇替鱼定的事（小镇定的）$/)
 })
 
 test('#8: Blender not found says every place it looked and the file it looks for', async () => {

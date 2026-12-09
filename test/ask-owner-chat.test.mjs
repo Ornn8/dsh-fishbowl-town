@@ -18,7 +18,7 @@ async function setup({ runtimeContext = (sid) => '小镇近况：' + sid + ' ' +
   const stateDir = join(WORK, Math.random().toString(16).slice(2, 10), 'fishbowl-town')
   mkdirSync(stateDir, { recursive: true })
   const host = createFakeHost({ model, latencyMs: 5, runtimeContext })
-  const chat = await host.ownerChat('和她的主聊天')
+  const chat = await host.ownerChat('和鱼的主聊天')
   const chatLink = { mainChat: () => ({ sid: chat.sid, how: 'bound' }), ownerIdleMs: () => 10 * 60_000 }
   const brain = createDshBrain({ ctx: host.ctx, config: { preset: 'fishbowl-town' }, log: quiet, stateDir, state: {}, saveState: () => {}, chatLink })
   host.ctx.on('session/event', (s, e) => brain.onSessionEvent(s, e))

@@ -22,7 +22,7 @@ function tools({ client, pictures = null, journal = fakeJournal() } = {}) {
 test('the two island tools are main-chat tools (masked from every town session) with the doc\'s topics, 「我的」 first', () => {
   for (const n of [ISLE_LOOK, ISLE_ACT]) assert.ok(CHAT_TOOL_NAMES.includes(n), n)
   assert.deepEqual(LOOK_TOPICS, ['我的', '地', '楼', '铺位', '店', '玩的', '订单', '缺的', '统计', '镇规', '怎么做', '我的店', '价', '地图', '样子', '田', '镇民']) // 0.9.12：镇民（小镇 11-24）；0.9.15：玩的
-  const defs = createChatTools({ log: { info() {}, debug() {} }, journal: {}, state: {}, live: () => null, herName: () => '她' })
+  const defs = createChatTools({ log: { info() {}, debug() {} }, journal: {}, state: {}, live: () => null, herName: () => '鱼' })
   const names = defs.map((d) => d.name)
   assert.ok(names.includes(ISLE_LOOK) && names.includes(ISLE_ACT))
   const go = defs.find((d) => d.name === 'fishbowl_town_go')

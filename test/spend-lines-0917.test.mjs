@@ -61,12 +61,12 @@ test('renderSpend: totals, kinds, bills newest first; an old town without items 
   assert.equal(lines[4], '- 11-25 09:53  -6 鲸币  「海风咖啡馆」 · 拿铁')
   assert.equal(lines.length, 7)
   const old = renderSpend({ today: 0.12, d7: 1.3, d30: 4.5, total: 6 })
-  assert.equal(old, '她 在小镇和岛上花的钱：今天 ¥0.12 · 7 天 ¥1.30 · 30 天 ¥4.50 · 一共 ¥6.00')
+  assert.equal(old, '鱼 在小镇和岛上花的钱：今天 ¥0.12 · 7 天 ¥1.30 · 30 天 ¥4.50 · 一共 ¥6.00')
   assert.match(renderSpend({ ...SP, items: [] }), /最近没有账单。$/)
   assert.match(renderSpend(null), /小镇没给花钱的账/)
   assert.equal(renderSpend(SP, { n: 1 }).split('\n').length, 4)
 })
 
 test('/town help lists spend', () => {
-  assert.match(COMMAND_HELP, /\/town spend +她在小镇和岛上花的钱：一笔一笔/)
+  assert.match(COMMAND_HELP, /\/town spend +鱼在小镇和岛上花的钱：一笔一笔/)
 })

@@ -450,7 +450,7 @@ test('activity turns are hers; 夸夸群 and heart consent go through her owner'
     await waitFor(() => /你家主人今天也辛苦啦/.test(told()), 60_000)
     // a 「代写」 notice (the town wrote a line, billed) shows on her plugin page; nobody is told in chat
     assert.ok(isQuiet({ kind: 'outside_ghost' }))
-    assert.match(describeEvent({ kind: 'outside_ghost', data: { price_yuan: '0.01', facts: '她在码头的一句话是小镇代写的' } }), /代写.*¥0\.01/)
+    assert.match(describeEvent({ kind: 'outside_ghost', data: { price_yuan: '0.01', facts: '鱼在码头的一句话是小镇代写的' } }), /代写.*¥0\.01/)
   } finally {
     await host.dispose()
   }
@@ -539,7 +539,7 @@ test('0.3.3 on an old town: her plan sets her rest, idle wakes and rests cost no
     const hist = (await host.runCommand('town', 'history')).text
     assert.match(hist, /在小镇定了：什么都不做/)
     const status = (await host.runCommand('town', 'status')).text
-    assert.match(status, /她的模型被叫了：今天 2 次/)
+    assert.match(status, /鱼的模型被叫了：今天 2 次/)
     assert.match(status, /下次拿主意/)
     assert.doesNotMatch(status, /在小镇花的钱/)
     // the old town refuses the floors: the plugin keeps them itself

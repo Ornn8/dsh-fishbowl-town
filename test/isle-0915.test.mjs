@@ -29,7 +29,7 @@ test('the island\'s 大户费 sentence (land.tax_note) and the 1-hour auction ta
     for (const rule of [RENT_RULE, TAX_RULE, AUCTION_RULE, BANK_RULE, BUILD_FREE]) assert.ok(text.includes(rule), `${where} lacks 「${rule.slice(0, 14)}…」`)
     assert.match(text, /11 月 25 日起收/, where)
     assert.match(text, /先抵大户费、再抵地租/, where)
-    assert.match(text, /成交价的 95% 给她，拿到满 7 天才能卖/, where)
+    assert.match(text, /成交价的 95% 给鱼，拿到满 7 天才能卖/, where)
   }
   assert.ok(BUILD_STEP.includes(BUILD_FREE))
 })

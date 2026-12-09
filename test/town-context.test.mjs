@@ -8,7 +8,7 @@ const BONDS = {
   rivals: [{ fish_id: 'f4', name: '小刺', relation: 'rival', game: 'ddz' }],
   couple: null, crush: { fish_id: 'f2', name: '小满' },
   ties: [{ kind: 'promise', who: 'f1', who_name: '阿鲸', what: '打牌', due: new Date(2026, 10, 14, 20, 0).getTime() / 1000, when_zh: '明天20:00' }],
-  missed: [{ fish_id: 'f2', name: '小满', line: '好久没见泡泡了，有点想她', ts: NOW / 1000 - 3600 }],
+  missed: [{ fish_id: 'f2', name: '小满', line: '好久没见泡泡了，有点想鱼', ts: NOW / 1000 - 3600 }],
   buddy: { fish_id: 'f1', name: '阿鲸', since: NOW / 1000 }, guiding: [],
 }
 
@@ -16,7 +16,7 @@ test('block is a few lines with the real line, the appointment time and the guid
   const b = renderBlock(BONDS, { nowMs: NOW, herName: '泡泡·萝' })
   assert.match(b, /明天 20:00 和阿鲸，打牌/)
   assert.doesNotMatch(b, /路人/)
-  assert.match(b, /小满说：「好久没见泡泡了，有点想她」/)
+  assert.match(b, /小满说：「好久没见泡泡了，有点想鱼」/)
   assert.match(b, /喜欢小满/)
   assert.match(b, /愧疚/)
   assert.match(b, /不提钱/)
@@ -24,7 +24,7 @@ test('block is a few lines with the real line, the appointment time and the guid
 })
 
 test('0.6.4: the close is one positive line for the moment he comes back plus the floor; the town\'s long guidance and 「不提也没关系」 are gone', () => {
-  const b = renderBlock({ ...BONDS, guidance: '这些是她在镇上真实的关系和约定，她可以用自己的话跟主人提起。' }, { nowMs: NOW })
+  const b = renderBlock({ ...BONDS, guidance: '这些是鱼在镇上真实的关系和约定，鱼可以用自己的话跟主人提起。' }, { nowMs: NOW })
   const tail = b.split('\n').slice(-2)
   assert.equal(tail[0], '主人刚回来、问你在干嘛或闲聊的这一下，可以顺嘴提一句今天在小镇或鲸遇里最有意思的真事（比如今天上报、新合照、牌局名次）；主人在说自己的事，就先听主人的，留着不说；说过就算了。')
   assert.equal(tail[1], '不催主人来小镇、不让主人愧疚、不提钱（主人问起花销除外）；不替小镇或鱼缸岛打广告或宣传新功能、门票、活动、拍照、插件更新；系统通知不要主动当近况讲，主人问起再答。')

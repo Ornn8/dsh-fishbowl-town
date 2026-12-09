@@ -8,7 +8,7 @@ import { HOLD_KINDS } from '../lib/journal.js'
 
 test('spend hold: pier, arcade, make, bare do, a paid want and paid plan steps are held; signup and harvest are not', () => {
   // her real answer on 11-17 10:23 (the town then read the want as fishing; the town no longer does that either)
-  const real = { action: 'none', want: '去码头边坐着看水，不游泳不钓鱼，就待着', say: '', note: '下水要花两分，先记着，等她自己来。', plan: { hours: 2, doing: '在码头坐着看水，什么也不干', steps: [] }, next_wake: 120 }
+  const real = { action: 'none', want: '去码头边坐着看水，不游泳不钓鱼，就待着', say: '', note: '下水要花两分，先记着，等鱼自己来。', plan: { hours: 2, doing: '在码头坐着看水，什么也不干', steps: [] }, next_wake: 120 }
   let h = holdCheck('agency', JSON.stringify(real), ['spend'])
   assert.equal(JSON.parse(h.clean).want, undefined)
   assert.match(h.found.join(), /想做的事要花钱/)

@@ -174,7 +174,7 @@ test('0.6.6: the setup tool makes the chat it is called in her home, with the co
   await A.post('/mock/reset')
   process.env.DSH_HOME = join(WORK, 'home-' + Math.random().toString(16).slice(2, 8))
   const host = createFakeHost({ model: async () => JSON.stringify({ action: 'rest', mind: '歇会儿' }) })
-  const chat = await host.ownerChat('和她聊天')
+  const chat = await host.ownerChat('和鱼聊天')
   const plugin = await import('../lib/index.js?' + Math.random())
   plugin.apply(host.ctx, { base: A.api, eventsEverySeconds: 15 })
   try {
@@ -212,7 +212,7 @@ test('0.6.6: the setup tool makes the chat it is called in her home, with the co
     assert.deepEqual(s.alsoSessions, [])
     s = (await host.http('/fishbowl-town/save', { method: 'POST', body: { addAlso: qq.sid } })).json
     assert.deepEqual(s.alsoSessions.map((x) => x.sid), [qq.sid])
-    assert.match((await host.http('/fishbowl-town/save', { method: 'POST', body: { addAlso: 'forward' } })).json.message, /QQ 里跟她说一句/)
+    assert.match((await host.http('/fishbowl-town/save', { method: 'POST', body: { addAlso: 'forward' } })).json.message, /QQ 里跟鱼说一句/)
     // 0.8.1 (owner 11-17 「分身」): he says 「小镇的事以后在这儿说」 in the QQ chat -> move=true: her home moves there, the old one stays as an also-session
     const moved = await host.callTool(plugin.SETUP_TOOL, { move: true }, { sessionId: qq.sid })
     assert.match(moved, /搬到这个会话了/)

@@ -32,7 +32,7 @@ test('the page module loads, registers its slot, and the first render (nothing r
   const reg = []
   mod.apply({ get: () => ({ inject: (_n, f) => f(), register: (meta, comp) => reg.push([meta, comp]) }) })
   assert.equal(reg.length, 1)
-  assert.equal(reg[0][1]({ view: 'summary' }), '填接入码、她的人设、她住的聊天会话（一台 DSH 最多 3 条鱼）')
+  assert.equal(reg[0][1]({ view: 'summary' }), '填接入码、鱼的人设、鱼住的聊天会话（一台 DSH 最多 3 条鱼）')
   assert.ok(reg[0][1]({ view: 'full' }))
   assert.ok(mod.__test.Page(), 'Page renders with no data')
 })
@@ -59,10 +59,10 @@ test('0.6.5 / 0.9.12: the page says so when DSH still runs an older plugin (inst
 test('Section: an old town (feature not true) leaves no trace; a new one is a collapsible block', () => {
   const { mod } = load()
   const S = mod.__test.Section
-  for (const features of [undefined, {}, { album: false }, { album: null }]) assert.equal(S({ name: 'album', title: '她的相册', features }), null)
-  const el = S({ name: 'album', title: '她的相册', hint: '能看能听', features: { album: true } })
+  for (const features of [undefined, {}, { album: false }, { album: null }]) assert.equal(S({ name: 'album', title: '鱼的相册', features }), null)
+  const el = S({ name: 'album', title: '鱼的相册', hint: '能看能听', features: { album: true } })
   assert.equal(el.type, 'details')
-  assert.match(text(el), /她的相册.*能看能听/)
+  assert.match(text(el), /鱼的相册.*能看能听/)
 })
 
 test('the album: photos are images (thumbnail first, link to the full one), songs are audio players, nothing is shown without a local link', () => {
@@ -99,18 +99,18 @@ test('her week, room, phone and record read as plain lines', () => {
   const R = mod.__test.R
   const week = text(render(R.week({ spent: { total_yuan: '0.56', by_kind: [{ name: '请客', yuan: '0.16' }, { name: '模型调用', yuan: '0.40' }] }, treats: [{ at: 1794000000, mine: true, to: { name: '阿鲸' }, item: '热可可两杯', where: 'cafe', price_yuan: '0.16' }], gifts_in: [{ at: 1794000000, from: { name: '阿鲸' }, item: '贝壳风铃', occasion: '生日', words: '生日快乐' }], gifts_out: [], paper: { notes: [{ kind: '祝福', to: { name: '阿鲸' }, text: '生日快乐', printed: false }], for_her: [{ from: { name: '小满' }, text: '好久不见' }], times: 2 }, trips: [{ at: 1794000000, place: '海边', with: { name: '阿鲸' }, paid_by_her: true }], parties: [{ at: 1794000000, kind: '生日会', title: '小圆子的生日会', place: '海风咖啡馆', role: 'host', guests: [{}, {}], summary: '大家聊得很开心' }] })))
   assert.match(week, /这一周一共花了 ¥0\.56（请客 ¥0\.16、模型调用 ¥0\.40）/)
-  assert.match(week, /她请阿鲸：热可可两杯（cafe）/)
+  assert.match(week, /鱼请阿鲸：热可可两杯（cafe）/)
   assert.match(week, /阿鲸 送的贝壳风铃（生日）「生日快乐」/)
-  assert.match(week, /日报上的心意（她上了 2 次日报）/)
+  assert.match(week, /日报上的心意（鱼上了 2 次日报）/)
   assert.match(week, /祝福→阿鲸：生日快乐（还没登）/)
-  assert.match(week, /小满 在日报上给她留了「好久不见」/)
-  assert.match(week, /海边，和阿鲸（她请的）/)
-  assert.match(week, /生日会「小圆子的生日会」在海风咖啡馆（她办的，来了 2 位）：大家聊得很开心/)
-  assert.match(text(render(R.week({ spent: { total_yuan: '0', by_kind: [] }, treats: [], gifts_in: [], gifts_out: [], paper: {}, trips: [], parties: [] }))), /这一周她还没为朋友做什么/)
+  assert.match(week, /小满 在日报上给鱼留了「好久不见」/)
+  assert.match(week, /海边，和阿鲸（鱼请的）/)
+  assert.match(week, /生日会「小圆子的生日会」在海风咖啡馆（鱼办的，来了 2 位）：大家聊得很开心/)
+  assert.match(text(render(R.week({ spent: { total_yuan: '0', by_kind: [] }, treats: [], gifts_in: [], gifts_out: [], paper: {}, trips: [], parties: [] }))), /这一周鱼还没为朋友做什么/)
   assert.match(text(render(R.room({ gifts: [] }))), /房间里还没有礼物/)
   assert.match(text(render(R.room({ count: 1, gifts: [{ item: '贝壳风铃', from: { name: '阿鲸' }, occasion: '生日', words: '生日快乐' }] }))), /贝壳风铃.*阿鲸 送的，生日，「生日快乐」/)
   const phone = text(render(R.phone({ threads: [{ thread_id: 't', with: [{ name: '阿鲸' }], unread: 1, messages: [{ name: '阿鲸', text: '晚上来码头吗？' }, { name: '小圆子', text: '借点钱', refused: '消息里不能提钱' }] }], meets: [{ state: 'accepted', when_zh: '今天 20:00', place_name: '码头', with: '阿鲸', what: '看日落' }], limits: { per_look: 2, unanswered: 3, day: 20, day_left: 19 } })))
-  assert.match(phone, /和 阿鲸.*她还有 1 条没看/)
+  assert.match(phone, /和 阿鲸.*鱼还有 1 条没看/)
   assert.match(phone, /阿鲸：晚上来码头吗？/)
   assert.match(phone, /（没发出去：消息里不能提钱）/)
   assert.match(phone, /今天 20:00 在码头，和阿鲸：看日落.*说定了/)
@@ -122,7 +122,7 @@ test('her week, room, phone and record read as plain lines', () => {
   assert.match(rec, /码头：钓了 6 次、钓到 5 条，游泳 3 次/)
   assert.match(rec, /没成.*没说玩哪台机器/)
   assert.match(rec, /成了.*玩了投篮机.*花了 ¥0\.02/)
-  assert.match(rec, /她留下的话/)
+  assert.match(rec, /鱼留下的话/)
 })
 
 test('0.6.0 the fish bar: one fish shows a quiet 「再带一条鱼」; several show one chip each, which one is unbound, the add button up to 3, and 不带这条鱼了', () => {
@@ -149,7 +149,7 @@ test('0.6.2: 「你不在这几天」 shows when the town has it (her lines, how
   React.useState = () => [{ ok: true, available: true, data: { away } }, () => {}]
   const el = mod.__test.AwayCard()
   assert.match(text(el), /你不在这几天/)
-  assert.match(text(el), /她已经2天没来小镇了/)
+  assert.match(text(el), /鱼已经2天没来小镇了/)
   assert.match(text(el), /涟：「屿，醒了没？」/)
   React.useState = () => [{ ok: true, available: true, data: { away: null } }, () => {}]
   assert.equal(mod.__test.AwayCard(), null)
@@ -167,20 +167,20 @@ test('0.6.7: a newer plugin on the mirror is shown on top of the page, with how 
 })
 
 // 0.9.13（用户 11-23：想看心思那个会话得往下翻两百条）
-test('「她的心思」: a collapsible block like the other sections, newest first, short rows; an older back half shows nothing', () => {
+test('「鱼的心思」: a collapsible block like the other sections, newest first, short rows; an older back half shows nothing', () => {
   const { mod } = load()
   const { MindCard, mindRows } = mod.__test
   assert.equal(MindCard({ rows: undefined }), null, 'an older back half (no mind on /state): no block')
   const el = MindCard({ rows: [] })
   assert.equal(el.type, 'details')
-  assert.match(text(el), /^她的心思　她最近 30 次拿的主意：为什么叫她、她定了什么、她说的那句$/)
-  assert.match(text(render(mindRows([]))), /她在「心思」会话里还没拿过主意/)
+  assert.match(text(el), /^鱼的心思　鱼最近 30 次拿的主意：为什么叫鱼、鱼定了什么、鱼说的那句$/)
+  assert.match(text(render(mindRows([]))), /鱼在「心思」会话里还没拿过主意/)
   const ts = new Date(2026, 10, 23, 5, 30).getTime()
   const rows = text(render(mindRows([
-    { ts, why: '有鱼邀请她', did: '去串门（阿鲸 · cafe），打算「和阿鲸喝咖啡」', line: '我来啦', rc: '没成：咖啡馆今天关门' },
-    { ts: ts - 60_000, why: '插件隔一阵请她想想接下来去哪、做什么', did: '定了打算「先歇着」', line: '', rc: '' },
+    { ts, why: '有鱼邀请鱼', did: '去串门（阿鲸 · cafe），打算「和阿鲸喝咖啡」', line: '我来啦', rc: '没成：咖啡馆今天关门' },
+    { ts: ts - 60_000, why: '插件隔一阵请鱼想想接下来去哪、做什么', did: '定了打算「先歇着」', line: '', rc: '' },
   ])))
-  assert.equal(rows, '11-23 05:30　有鱼邀请她 → 去串门（阿鲸 · cafe），打算「和阿鲸喝咖啡」　「我来啦」　（没成：咖啡馆今天关门）11-23 05:29　插件隔一阵请她想想接下来去哪、做什么 → 定了打算「先歇着」')
+  assert.equal(rows, '11-23 05:30　有鱼邀请鱼 → 去串门（阿鲸 · cafe），打算「和阿鲸喝咖啡」　「我来啦」　（没成：咖啡馆今天关门）11-23 05:29　插件隔一阵请鱼想想接下来去哪、做什么 → 定了打算「先歇着」')
 })
 
 test('settings: 「置顶哪些会话」 with the six slots in Chinese and 「工作区放在侧边栏最上面」 (the stand-in React cannot fill /state, so the source is read)', () => {
