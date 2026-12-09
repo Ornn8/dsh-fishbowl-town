@@ -13,6 +13,7 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createFakeHost } from './fake-dsh-host.mjs'
+import { LOOK_TOPICS } from '../lib/isle-tools.js'
 import { AURABOT_UA, DENY_HEAD, DENY_READ_HEAD, aurabotOwnerText, aurabotSpeaker, callKind, createAurabotGate, denyReadText, denyText, isAurabotOwnerDm, ownerOnlyCall } from '../lib/aurabot.js'
 import { createChatLink, forwardedChat } from '../lib/chat-link.js'
 import { createDshBrain, isOwnerTyped } from '../lib/dsh-brain.js'
@@ -59,7 +60,8 @@ test('which calls need the owner: spend, decide, setup, rules writes; looking st
   for (const n of ['fishbowl_isle_act', 'fishbowl_town_friends', 'fishbowl_town_owner', 'fishbowl_town_setup', 'fishbowl_town_go']) assert.equal(ownerOnlyCall(n, {}), true, n)
   for (const n of ['fishbowl_isle_look', 'fishbowl_town_phone', 'fishbowl_town_jingyu', 'fishbowl_town_album', 'fishbowl_town_chats', 'fishbowl_my_log']) assert.equal(ownerOnlyCall(n, {}), false, n)
   // 看的分两种：岛上公开的哪里都能看；鱼和主人的私事只在主人私聊里看
-  for (const t of ['地', '楼', '铺位', '店', '玩的', '镇规', '价', '地图', '田', '镇民', '小说']) assert.equal(callKind('fishbowl_isle_look', { topic: t }), 'public', t)
+  for (const t of ['地', '楼', '铺位', '店', '玩的', '镇规', '价', '地图', '田', '镇民', '小说'].filter((x) => LOOK_TOPICS.includes(x))) assert.equal(callKind('fishbowl_isle_look', { topic: t }), 'public', t)
+  assert.equal(callKind('fishbowl_isle_look', { topic: '不认识的' }), 'read', 'an unknown topic is looked up as 「我的」')
   for (const t of ['我的', '我的店', '订单', '缺的', '统计', '怎么做', '样子', '', '住宿']) assert.equal(callKind('fishbowl_isle_look', { topic: t }), 'read', t || '(none)')
   assert.equal(callKind('fishbowl_isle_look', { topic: '地', more: '{"min_m2":100}' }), 'public')
   assert.equal(callKind('fishbowl_isle_look', { topic: '地', more: 'not json' }), 'read')
