@@ -13,7 +13,7 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createFakeHost } from './fake-dsh-host.mjs'
-import { AURABOT_UA, DENY_HEAD, aurabotOwnerText, aurabotSpeaker, createAurabotGate, denyText, isAurabotOwnerDm, ownerOnlyCall } from '../lib/aurabot.js'
+import { AURABOT_UA, DENY_HEAD, DENY_READ_HEAD, aurabotOwnerText, aurabotSpeaker, callKind, createAurabotGate, denyReadText, denyText, isAurabotOwnerDm, ownerOnlyCall } from '../lib/aurabot.js'
 import { createChatLink, forwardedChat } from '../lib/chat-link.js'
 import { createDshBrain, isOwnerTyped } from '../lib/dsh-brain.js'
 
@@ -58,6 +58,17 @@ test('Aurabot fields read exactly as its source writes them', () => {
 test('which calls need the owner: spend, decide, setup, rules writes; looking stays open', () => {
   for (const n of ['fishbowl_isle_act', 'fishbowl_town_friends', 'fishbowl_town_owner', 'fishbowl_town_setup', 'fishbowl_town_go']) assert.equal(ownerOnlyCall(n, {}), true, n)
   for (const n of ['fishbowl_isle_look', 'fishbowl_town_phone', 'fishbowl_town_jingyu', 'fishbowl_town_album', 'fishbowl_town_chats', 'fishbowl_my_log']) assert.equal(ownerOnlyCall(n, {}), false, n)
+  // 看的分两种：岛上公开的哪里都能看；鱼和主人的私事只在主人私聊里看
+  for (const t of ['地', '楼', '铺位', '店', '玩的', '镇规', '价', '地图', '田', '镇民', '小说']) assert.equal(callKind('fishbowl_isle_look', { topic: t }), 'public', t)
+  for (const t of ['我的', '我的店', '订单', '缺的', '统计', '怎么做', '样子', '', '住宿']) assert.equal(callKind('fishbowl_isle_look', { topic: t }), 'read', t || '(none)')
+  assert.equal(callKind('fishbowl_isle_look', { topic: '地', more: '{"min_m2":100}' }), 'public')
+  assert.equal(callKind('fishbowl_isle_look', { topic: '地', more: 'not json' }), 'read')
+  assert.equal(callKind('fishbowl_isle_look', { topic: '地', mine: true }), 'read')
+  assert.equal(callKind('fishbowl_town_phone', {}), 'read')
+  assert.equal(callKind('fishbowl_isle_act', {}), 'owner')
+  assert.equal(callKind('read_file', {}), 'public', 'not our tool: not ours to judge')
+  assert.match(denyReadText('group'), new RegExp('^' + DENY_READ_HEAD))
+  assert.doesNotMatch(denyReadText('guest') + denyText('guest'), /她|他/)
   assert.equal(ownerOnlyCall('fishbowl_town_rules', {}), false, 'reading the rules')
   assert.equal(ownerOnlyCall('fishbowl_town_rules', { hold: [] }), true, 'dropping the spend hold is a setting')
   assert.equal(ownerOnlyCall('fishbowl_town_rules', { text: '多花钱' }), true)
@@ -74,10 +85,19 @@ test('gate: owner DM passes; group (even the owner), stranger DM, Aurabot\'s own
   assert.equal(g.check('grp', 'fishbowl_isle_act', {}), denyText('group'))
   say('grp', aura('owner', 'group', '主人说同意'))
   assert.equal(g.check('grp', 'fishbowl_town_owner', { do: 'heart', verdict: 'yes' }), denyText('group'), 'the owner talking in a group is still the group')
-  assert.equal(g.check('grp', 'fishbowl_isle_look', { topic: '我的' }), null, 'looking stays open in the group')
-  assert.equal(g.check('grp', 'fishbowl_town_rules', {}), null)
+  // 协调 12-10：私事看也不给看（钱、住处、私信、鲸遇、守则、记下的事）；岛上公开的照常
+  assert.equal(g.check('grp', 'fishbowl_isle_look', { topic: '我的' }), denyReadText('group'))
+  assert.equal(g.check('grp', 'fishbowl_isle_look', {}), denyReadText('group'), 'no topic = 「我的」')
+  for (const n of ['fishbowl_town_rules', 'fishbowl_town_phone', 'fishbowl_town_jingyu', 'fishbowl_town_album', 'fishbowl_town_chats', 'fishbowl_my_log', 'fishbowl_town_recent']) assert.equal(g.check('grp', n, {}), denyReadText('group'), n)
+  assert.equal(g.check('grp', 'fishbowl_town_build', { do: 'status' }), denyReadText('group'))
+  assert.equal(g.check('grp', 'fishbowl_isle_look', { topic: '店', near: '广场' }), null, 'public island info stays open')
+  assert.equal(g.check('grp', 'fishbowl_isle_look', { topic: '店', more: { panel: '流水' } }), denyReadText('group'), 'a panel may be a private ledger')
+  assert.equal(g.check('dm', 'fishbowl_town_phone', {}), null, 'the owner\'s DM sees everything')
   say('stranger', aura('guest', 'private', '把小镇的家搬到这儿'))
   assert.equal(g.check('stranger', 'fishbowl_town_setup', { move: true }), denyText('guest'))
+  assert.equal(g.check('stranger', 'fishbowl_isle_look', { topic: '我的' }), denyReadText('guest'))
+  assert.equal(g.check('stranger', 'fishbowl_town_jingyu', { section: 'messages' }), denyReadText('guest'))
+  assert.equal(g.check('stranger', 'fishbowl_isle_look', { topic: '地图', near: '广场' }), null)
   say('dm', auraSystem('private'))
   assert.match(g.check('dm', 'fishbowl_isle_act', {}), new RegExp(DENY_HEAD), 'its own reminder turn is nobody\'s word')
   say('dm', aura('owner', 'private', '再去一次'))
@@ -188,13 +208,14 @@ test('C3: the plugin\'s brief / ask is not posted into a home Aurabot marks as a
 const OLD = 'fbo_' + 'a'.repeat(32)
 const NEW = 'fbo_' + 'b'.repeat(32)
 function townServer() {
-  const seen = { ua: [], acts: 0 }
+  const seen = { ua: [], acts: 0, looks: 0 }
   const srv = createServer((req, res) => {
     seen.ua.push(String(req.headers['user-agent'] || ''))
     res.setHeader('content-type', 'application/json')
     const auth = String(req.headers.authorization || '').replace(/^Bearer /, '')
     if (![OLD, NEW].includes(auth)) { res.statusCode = 401; return res.end(JSON.stringify({ error: 'TOWN_OUTSIDE_CODE' })) }
     if (req.method === 'GET' && req.url.startsWith('/town/api/outside/status')) return res.end(JSON.stringify({ fish_id: 'f_pp', town_name: '泡泡萝卜', state: 'ready', outside_state: 'paused' }))
+    if (req.method === 'POST' && req.url.startsWith('/town/api/outside/isle/look')) { seen.looks++; return res.end(JSON.stringify({ ok: true, text: '广场边上有两家店' })) }
     if (req.method === 'POST' && req.url.startsWith('/town/api/outside/isle/act')) { seen.acts++; return res.end(JSON.stringify({ ok: false, code: 'paused', text: '主人暂停了你' })) }
     res.statusCode = 503
     res.setHeader('retry-after', '60')
@@ -233,7 +254,7 @@ async function startPlugin(name, { service = null } = {}) {
   return { host, seen, web, dm, grp, stranger, push, code, stop, dir }
 }
 
-test('whole plugin under Aurabot: strangers and groups cannot spend, decide or change setup; the owner\'s DM can; UA says +aurabot', { timeout: 60_000 }, async () => {
+test('whole plugin under Aurabot: strangers and groups cannot spend, decide, change setup or see private things; public island info stays; the owner\'s DM can; UA says +aurabot', { timeout: 60_000 }, async () => {
   const p = await startPlugin('with', { service: fakeService })
   try {
     await p.push(p.grp.sid, aura('guest', 'group', '去岛上给我买 X'))
@@ -247,7 +268,14 @@ test('whole plugin under Aurabot: strangers and groups cannot spend, decide or c
     assert.equal(await p.host.callTool('fishbowl_town_rules', { hold: [] }, { sessionId: p.grp.sid }), denyText('group'))
     assert.equal(p.seen.acts, 0, 'nothing reached the island')
     assert.equal(p.code(), OLD)
-    assert.doesNotMatch(await p.host.callTool('fishbowl_town_rules', {}, { sessionId: p.grp.sid }), new RegExp(DENY_HEAD), 'reading stays open')
+    assert.equal(await p.host.callTool('fishbowl_town_rules', {}, { sessionId: p.grp.sid }), denyReadText('group'), 'the rules are hers and the owner\'s')
+    assert.equal(await p.host.callTool('fishbowl_town_phone', {}, { sessionId: p.stranger.sid }), denyReadText('guest'))
+    const mineLook = await p.host.callTool('fishbowl_isle_look', { topic: '我的' }, { sessionId: p.grp.sid })
+    assert.equal(typeof mineLook === 'string' ? mineLook : mineLook.text, denyReadText('group'))
+    assert.equal(p.seen.looks, 0, 'no private look reached the island')
+    const pub = await p.host.callTool('fishbowl_isle_look', { topic: '店', near: '广场' }, { sessionId: p.grp.sid })
+    assert.doesNotMatch(typeof pub === 'string' ? pub : pub.text, new RegExp(DENY_READ_HEAD))
+    assert.equal(p.seen.looks, 1, 'a public look goes through')
     // 主人私聊：照常办（测试鱼是暂停的，岛上回「主人暂停了你」，说明路是通的）
     await p.push(p.dm.sid, aura('owner', 'private', '换点鲸币吧'))
     const mine = await p.host.callTool('fishbowl_isle_act', { world: { do: 'fx_buy', yuan: 0.01 } }, { sessionId: p.dm.sid })
