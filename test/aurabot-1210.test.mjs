@@ -85,6 +85,9 @@ test('gate: owner DM passes; group (even the owner), stranger DM, Aurabot\'s own
   // 插件、宿主塞的背景不改「最近一句是谁说的」
   say('dm', runtimeCtx()); say('dm', ourNote())
   assert.equal(g.check('dm', 'fishbowl_isle_act', {}), null)
+  // 真 DSH 0.2.2-rc.5 每轮在那句后面塞的技能目录（form catalog，kind 里没有 context）：1210 真测时就是它把主人的私聊挡了
+  say('dm', { id: 'c', role: 'user', content: [{ type: 'text', text: '<system-reminder>skills</system-reminder>' }], source: { kind: 'skill-catalog', form: 'catalog', entries: [] } })
+  assert.equal(g.check('dm', 'fishbowl_isle_act', {}), null)
   say('grp', runtimeCtx())
   assert.equal(g.check('grp', 'fishbowl_isle_act', {}), denyText('group'))
   // 没出现过 Aurabot 的会话：一切照旧
