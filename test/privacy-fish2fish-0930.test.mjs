@@ -18,7 +18,7 @@ const FORBIDDEN_RE = /爸爸|头疼|先睡啦|医院|复查|你和主人最近�
 
 test('0.9.30 版本号与 CHANGELOG', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  assert.match(pkg.version, /^0.9.(?:30|31|32)$/)
+  assert.ok(/^0\.9\.\d+$/.test(pkg.version) && Number(pkg.version.split('.')[2]) >= 30, pkg.version) // 0.9.33：只要求不低于这一版（以前每发一版都得改白名单）
   const cl = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8')
   assert.match(cl, /## 0\.9\.30/)
   assert.match(cl, /修：店程序钥匙存本机；鱼对鱼回合不再带主人私聊原话/)

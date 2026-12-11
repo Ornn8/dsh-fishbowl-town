@@ -1,5 +1,17 @@
 # 更新记录
 
+## 0.9.33（DSH 桌面版重启就把插件卸掉）
+
+用户来信（12-12，DSH 桌面版 0.2.3-alpha.3）：每次完全退出再启动 DSH，插件被整套卸掉，fishbowl_* 工具全没，日志 `Uninstalling orphaned internal preset plugins: ["dsh-fishbowl-town"]`。
+
+- **原因**：DSH 桌面版（Tauri）启动时把 profile `package.json` 里「`file:` / `link:` 开头、指向的又不是一个目录」的依赖当成悬空的本地链接卸掉。用下载到本机的 `.tgz` 装插件，pnpm 记下的正是 `file:<路径>.tgz`——一个文件，于是每次重启都被当成孤儿。跟包里带不带预设无关。
+- **插件自己改那一行**：插件跑起来时看一眼自己在 `package.json` 里那一行，是本地 `.tgz` 写法就改成同一版本的固定下载地址（`https://fishbowltown.com/dsh/pkg/dsh-fishbowl-town-<版本>.tgz`，连不上用 GitHub Releases 的）。先确认地址下得到才改；只改这一行，别的依赖、锁文件、补丁层都不碰。连不上就不改，日志里写怎么用地址重装。
+- **小镇预设改成插件运行时注册**：包里的 `cordis.patch.yml` 只剩插件本体一行，不再 insert `@deepseek-ai/dsh-agent-preset`。预设「fishbowl-town」（只有鱼的人设、不挂工具）由插件启动时调 `ctx.agentPresets.register` 注册（和那一行做的是同一件事），卸载插件时跟着注销。
+  - 建小镇会话前先等预设注册好（最多 8 秒），不会抢在预设之前建会话、回落到默认预设。
+  - DSH 里已经有同名预设（老版本或手写进 profile 补丁层的）就直接用它，不改主人的补丁文件。
+  - 预设还是用不了时照旧：改用 DSH 默认预设，新会话第一步补上「你是谁」。
+- 不多调模型，不加任何上限。
+
 ## 0.9.32（和 Aurabot 装在一起：QQ 群和陌生人动不了鱼的钱和设置，也看不到私事）
 
 - **Aurabot（QQ 插件）的群聊、陌生人私聊里不办要主人点头的事**：花鲸币（fishbowl_isle_act、fishbowl_town_friends）、拍板（fishbowl_town_owner）、替鱼定打算（fishbowl_town_go）、改守则（fishbowl_town_rules 写）、一起盖楼（fishbowl_town_build，看进度除外）、「住进这个会话」（fishbowl_town_setup）。

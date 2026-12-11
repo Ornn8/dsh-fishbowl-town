@@ -9,7 +9,7 @@ import { renderBlock, renderFresh, createTownContext } from '../lib/town-context
 
 test('0.9.27 版本号只在 package.json 单一来源定义', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  assert.match(pkg.version, /^0\.9\.(?:27|28|29|30|31|32)$/)
+  assert.ok(/^0\.9\.\d+$/.test(pkg.version) && Number(pkg.version.split('.')[2]) >= 27, pkg.version) // 0.9.33：只要求不低于这一版（以前每发一版都得改白名单）
 })
 
 test('0.9.27 鲸遇提示词与工具说明已去掉禁止在主聊天提鲸遇的文案', () => {

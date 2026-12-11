@@ -71,6 +71,7 @@ Web 版把 `desktop` 换成 `web`。
 
 - **更新**：用同一个国内地址（`…/dsh-fishbowl-town-latest.tgz`）再装一次就是最新版（会替换旧版本，设置和接入码都保留）；指定版本用 `https://fishbowltown.com/dsh/pkg/dsh-fishbowl-town-<版本>.tgz`，或到 [Releases](https://github.com/Ornn8/dsh-fishbowl-town/releases) 找。
 - **卸载**：插件页点「卸载」，或 `dsh plugin --profile desktop remove dsh-fishbowl-town`。
+- **尽量用地址装，别用下载到本机的 .tgz 文件装**：DSH 桌面版（Tauri）重启时会把「从本地文件装的插件」当成悬空链接整个卸掉。0.9.33 起插件第一次跑起来时会自己把这一行改成同一版本的下载地址（要能连上 fishbowltown.com 或 GitHub）；连不上就请用上面的地址重装一次。
 - 也可以用源码包地址：`https://codeload.github.com/Ornn8/dsh-fishbowl-town/tar.gz/refs/tags/v<版本>`。
 
 </details>
