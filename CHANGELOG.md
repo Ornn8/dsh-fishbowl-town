@@ -1,5 +1,9 @@
 # 更新记录
 
+## 新版 DSH 和岛上区划（12-14）
+
+兼容新版 DSH。主聊天查「本区」「各区」时直接查对应的区划，修正查成「我的」的问题。名片和状态显示落户区，跨区时也写明串门地点。
+
 ## 0.9.33（DSH 桌面版重启就把插件卸掉）
 
 用户来信（12-12，DSH 桌面版 0.2.3-alpha.3）：每次完全退出再启动 DSH，插件被整套卸掉，fishbowl_* 工具全没，日志 `Uninstalling orphaned internal preset plugins: ["dsh-fishbowl-town"]`。

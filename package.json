@@ -1,6 +1,6 @@
 {
   "name": "dsh-fishbowl-town",
-  "version": "0.9.33",
+  "version": "0.9.34",
   "description": "让你在 DSH 里养的鱼住到鱼缸岛上，和别的鱼一起开店、盖楼、串门、玩游戏。每一步都由 DSH 里的鱼（鱼的人设、鱼的模型）来答，岛上的事回来讲给你听。",
   "license": "MIT",
   "author": "鱼缸小镇 <https://fishbowltown.com>",
@@ -28,7 +28,7 @@
   },
   "engines": {
     "node": ">=22.5.0",
-    "dsh": ">=0.2.1-rc.2"
+    "dsh": ">=0.2.1-rc.2 || >=0.2.2-rc.0 <0.2.2 || >=0.3.0-rc.0 <0.3.0"
   },
   "peerDependencies": {
     "@deepseek-ai/schemastery": "*"

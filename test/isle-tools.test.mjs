@@ -21,7 +21,7 @@ function tools({ client, pictures = null, journal = fakeJournal() } = {}) {
 
 test('the two island tools are main-chat tools (masked from every town session) with the doc\'s topics, 「我的」 first', () => {
   for (const n of [ISLE_LOOK, ISLE_ACT]) assert.ok(CHAT_TOOL_NAMES.includes(n), n)
-  assert.deepEqual(LOOK_TOPICS, ['我的', '地', '楼', '铺位', '店', '玩的', '订单', '缺的', '统计', '镇规', '怎么做', '我的店', '价', '地图', '样子', '田', '镇民']) // 0.9.12：镇民（小镇 11-24）；0.9.15：玩的
+  assert.deepEqual(LOOK_TOPICS, ['我的', '地', '楼', '铺位', '店', '玩的', '订单', '缺的', '统计', '镇规', '怎么做', '我的店', '价', '地图', '样子', '田', '镇民', '本区', '各区']) // 0.9.12：镇民（小镇 11-24）；0.9.15：玩的
   const defs = createChatTools({ log: { info() {}, debug() {} }, journal: {}, state: {}, live: () => null, herName: () => '鱼' })
   const names = defs.map((d) => d.name)
   assert.ok(names.includes(ISLE_LOOK) && names.includes(ISLE_ACT))
@@ -57,6 +57,22 @@ test('readOf: topic defaults to 「我的」, filters and `more` go along, junk 
   assert.deepEqual(readOf({ topic: '乱写' }), { topic: '我的' })
   assert.deepEqual(readOf({ topic: '地', near: ' 广场 ', max_coin: 800, page: 2, more: { min_m2: 100, bad: { x: 1 } } }), { topic: '地', near: '广场', max_coin: 800, page: 2, min_m2: 100 })
   assert.deepEqual(readOf({ topic: '统计', more: '{"panel":"我的店"}' }), { topic: '统计', panel: '我的店' })
+})
+
+test('district look and move_inn go to the island unchanged', async () => {
+  const calls = []
+  const { look, act, journal } = tools({ client: {
+    async isleLook(read) { calls.push(read); return { ok: true, text: '查到了' } },
+    async isleAct(world) { calls.push(world); return { ok: true, text: '搬好了' } },
+  } })
+  for (const topic of ['本区', '各区']) {
+    assert.ok(look.parameters.properties.topic.enum.includes(topic))
+    assert.ok((await look.execute({ topic })).text.startsWith('【岛上 · ' + topic + '】'))
+  }
+  const world = { do: 'move_inn', to: '东滩镇' }
+  await act.execute({ world })
+  assert.deepEqual(calls, [{ topic: '本区' }, { topic: '各区' }, world])
+  assert.match(journal.j[0].text, /换民宿/)
 })
 
 test('worldOf: the world object, a JSON string, one wrap too many, or {do} spread out; no do -> null', () => {
