@@ -223,7 +223,7 @@ test('没新事不叫 B: after asking her, the follow-up with no plan and nothin
   const chatLink = { mainChat: () => ({ sid: 'main-1', how: 'bound' }), ownerIdleMs: () => 10 * 60_000, ownerLife: () => [] }
   const brain = { async ask() { return '嗯……还没想好' } }
   const d = createChatDecide({ brain, chatLink, journal, log, config: {}, state, now: () => t })
-  assert.deepEqual(JSON.parse(d.take(agencyTurn('a1'))), { action: 'none', next_wake: 8, note: '在聊天里想想接下来去哪' })
+  assert.deepEqual(JSON.parse(d.take(agencyTurn('a1'))), { action: 'none', next_wake: 8, note: '在聊天里想想接下来去哪', deferred: true })
   for (let i = 0; i < 20 && d.busy; i++) await sleep(5)
   assert.ok(d.followUntil() > t)
   t += 8 * 60_000

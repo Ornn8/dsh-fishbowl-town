@@ -39,7 +39,7 @@ test('her plan line is read from her reply; the ask says it is the plugin and sh
 test('0.9.2 a decision turn is her own quiet think (never his chat), with their recent chat; her plan becomes her own wish; the next turn is the town session following it', async () => {
   const w = world()
   const first = w.decide.take(agencyTurn('a1'))
-  assert.deepEqual(JSON.parse(first), { action: 'none', next_wake: 8, note: '在聊天里想想接下来去哪' })
+  assert.deepEqual(JSON.parse(first), { action: 'none', next_wake: 8, note: '在聊天里想想接下来去哪', deferred: true })
   for (let i = 0; i < 20 && w.decide.busy; i++) await sleep(5)
   assert.equal(w.asked.length, 1)
   assert.deepEqual(w.brain.slots, ['agency'])
@@ -85,7 +85,7 @@ test('0.9.0 he is away: ask once, then wait decideEveryMinutes without calling t
   const config = {}
   const d = createChatDecide({ brain, chatLink, journal, diary, log, config, state, now: () => t })
   const a1 = JSON.parse(d.route(agencyTurn('d1')).answer)
-  assert.deepEqual(a1, { action: 'none', next_wake: 8, note: NOTE_ASKING })
+  assert.deepEqual(a1, { action: 'none', next_wake: 8, note: NOTE_ASKING, deferred: true })
   for (let i = 0; i < 20 && d.busy; i++) await sleep(5)
   assert.equal(state.decideMiss, 1)
   t += 30 * 60_000
@@ -190,7 +190,7 @@ ${PLAN_MARK}去码头泡一会儿` } }
   try {
     for (let i = 0; i < 50 && !posted.length; i++) await sleep(50)
     assert.equal(posted.length, 1)
-    assert.deepEqual(JSON.parse(posted[0][1]), { action: 'none', next_wake: 8, note: '在聊天里想想接下来去哪' })
+    assert.deepEqual(JSON.parse(posted[0][1]), { action: 'none', next_wake: 8, note: '在聊天里想想接下来去哪', deferred: true })
     for (let i = 0; i < 20 && decide.busy; i++) await sleep(10)
     assert.equal(calls.length, 1, 'only her quiet think; the turn itself was answered at once')
     assert.match(calls[0][1], /不发给他/)
