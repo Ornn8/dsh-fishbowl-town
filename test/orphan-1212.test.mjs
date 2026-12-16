@@ -105,7 +105,7 @@ test('installed from an address or a dev directory: nothing is fetched or writte
 })
 
 test('the bundle patch no longer declares an agent preset; the preset is the same definition, registered at run time', () => {
-  const patch = readFileSync(join(ROOT, 'cordis.patch.yml'), 'utf8').split('\n').filter((l) => !l.trim().startsWith('#')).join('\n')
+  const patch = readFileSync(join(ROOT, 'cordis.patch.yml'), 'utf8').split(/\r?\n/).filter((l) => !l.trim().startsWith('#')).join('\n')
   assert.doesNotMatch(patch, /dsh-agent-preset|preset-fishbowl-town/)
   assert.match(patch, /- id: fishbowl-town\n\s+name: dsh-fishbowl-town/)
   const def = townPresetDefinition()
