@@ -90,8 +90,10 @@ test('整个插件：jingyu 回合在主聊天的副本里答；一天几次告�
   assert.ok(!asked[0].history.some((x) => /今天好累|早点休息/.test(x)), '鲸遇回合绝不带主人私聊原话')
   assert.equal(host.sessions.get(chat.sid).messages.length, before, '主聊天没有这一来一回')
   assert.equal(host.forks.length, 0, '不再分叉主人主聊天')
-  // 日记里记了一句
-  const st = JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8'))
+  // 日记里记了一句（交卷后几十毫秒才落盘，等它落了再看）
+  const readSt = () => JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8'))
+  for (let i = 0; i < 100 && !(readSt().diary || []).some((e) => /你刚刷了鲸遇/.test(e.text)); i++) await sleep(20)
+  const st = readSt()
   assert.ok((st.diary || []).some((e) => /你刚刷了鲸遇：赞了 1 条、回了阿鲸的私信/.test(e.text)), '日记里有一句')
   assert.deepEqual(st.forks || {}, {})
 
